@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { stopAlarm } from "./alarm.js";
 import Map from "./Map.jsx";
@@ -19,9 +19,25 @@ export default function IncidentDetail({ incident: i, station, user, stations, o
   const [note, setNote] = useState("");
   const [resolveNote, setResolveNote] = useState("");
   const [reassignTo, setReassignTo] = useState("");
+  const [handoffTo, setHandoffTo] = useState("");
+  const [handoffReason, setHandoffReason] = useState("");
+  const [decisionNote, setDecisionNote] = useState("");
+  const [contact, setContact] = useState(null);
+  const perms = user.permissions ?? [];
+  const pending = i.pendingHandoff;
+  const incoming = pending && user.role === "station" && pending.to === user.stationId;
+  const canCancel = pending && (user.role === "station" ? pending.from === user.stationId : perms.includes("incidents:dispatch"));
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState(null);
+  const [photoErr, setPhotoErr] = useState(false);
+  useEffect(() => {
+    if (!showPhoto) return;
+    let live = true, made = null;
+    api.photo(i.id).then((u) => { if (live) { made = u; setPhotoUrl(u); } else URL.revokeObjectURL(u); }).catch(() => live && setPhotoErr(true));
+    return () => { live = false; if (made) URL.revokeObjectURL(made); };
+  }, [showPhoto, i.id]);
 
   const canAct = user.role !== "station" || i.stationId === user.stationId;
   const open = ["dispatched", "acknowledged", "responding", "on_scene"].includes(i.status);
@@ -33,6 +49,7 @@ export default function IncidentDetail({ incident: i, station, user, stations, o
     setBusy(false);
   }
 
+  const resolveBlocked = Boolean(pending);
   const doAction = (action) =>
     run(async () => {
       await api.action(i.id, action, action === "resolved" ? resolveNote : "");
@@ -46,7 +63,14 @@ export default function IncidentDetail({ incident: i, station, user, stations, o
       <div className="detail">
         <div>
           <div className="panel">
-            <h3>{i.ref} — {TYPES[i.type] ?? i.type} {i.severity && <span className={`badge ${i.severity === "critical" ? "red" : i.severity === "high" ? "orange" : "yellow"}`} style={{ marginLeft: 8 }}>{i.severity.toUpperCase()}</span>}</h3>
+            <h3>{i.ref} — {TYPES[i.type] ?? i.type} {i.severity && <span className={`badge ${i.severity === "critical" ? "red" : i.severity === "high" ? "orange" : "yellow"}`} style={{ marginLeft: 8 }}>{i.severity.toUpperCase()}</span>}
+              {i.severityStatus === "pending_approval" && <span className="badge mute" style={{ marginLeft: 8 }}>AI Suggestion: {i.aiProposedSeverity}</span>}</h3>
+            {i.severityStatus === "pending_approval" && perms.includes("escalations:severity") && (
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "6px 0 10px" }}>
+                <button className="btn sm" disabled={busy} onClick={() => run(() => api.incSeverity(i.id, "approve"))}>Approve AI severity</button>
+                <button className="btn ghost sm" disabled={busy} onClick={() => { const r = window.prompt("Why reject the AI severity?"); if (r?.trim()) run(() => api.incSeverity(i.id, "reject", undefined, r.trim())); }}>Reject</button>
+              </div>
+            )}
             <dl className="kv">
               <dt>Status</dt><dd><StatusLine i={i} /></dd>
               <dt>Location</dt><dd>{i.address || <span className="stale">Not reported</span>}</dd>
@@ -54,8 +78,13 @@ export default function IncidentDetail({ incident: i, station, user, stations, o
               <dd>{i.lat != null ? <>{i.lat.toFixed(5)}, {i.lng.toFixed(5)}{" "}
                 {i.mapsLink && <a href={i.mapsLink} target="_blank" rel="noreferrer" style={{ color: "var(--blue)" }}>open map ↗</a>}</>
                 : <span className="stale">Not available</span>}</dd>
-              <dt>Complainant</dt><dd>{i.from || <span className="stale">Not provided</span>}</dd>
-              <dt>Contact</dt><dd>{i.contact || <span className="stale">Not provided</span>}</dd>
+              <dt>Complainant</dt><dd>{i.from || <span className="stale">{i.identityHidden ? "Hidden for your role" : "Not provided"}</span>}</dd>
+              <dt>Contact</dt><dd>{!i.contactOnFile ? <span className="stale">Not provided</span>
+                : contact ? contact
+                : perms.includes("data:contact")
+                  ? <button className="btn ghost sm" onClick={() => run(async () => setContact((await api.contact(i.id)).contact))}>Show contact (logged)</button>
+                  : <span className="stale">Held by operator desk</span>}</dd>
+              {i.gpsPrecision === "approximate" && <><dt>GPS</dt><dd className="stale">Rounded to about 11 m for your role</dd></>}
               <dt>Reported</dt><dd>{dt(i.reportedAt)} ({tm(i.reportedAt)})</dd>
               <dt>Description</dt><dd>{i.text}</dd>
               <dt>AI summary</dt><dd>{i.summary || <span className="stale">Not available</span>}</dd>
@@ -66,7 +95,9 @@ export default function IncidentDetail({ incident: i, station, user, stations, o
             {i.photoFileId && (
               <div style={{ marginTop: 12 }}>
                 {showPhoto
-                  ? <img className="photo" src={api.photoUrl(i.id)} alt="Scene photo sent by the reporter" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                  ? photoErr ? <span className="stale">Photo unavailable</span>
+                    : photoUrl ? <img className="photo" src={photoUrl} alt="Scene photo sent by the reporter" />
+                    : <span className="stale">Loading photo...</span>
                   : <button className="btn ghost sm" onClick={() => setShowPhoto(true)}>View scene photo</button>}
               </div>
             )}
@@ -97,7 +128,7 @@ export default function IncidentDetail({ incident: i, station, user, stations, o
             {!canAct && <p className="stale">This incident is assigned to another station.</p>}
             {canAct && open && (
               <div className="btnrow">
-                {ACTIONS.filter((a) => a.when.includes(i.status)).map((a) => (
+                {ACTIONS.filter((a) => a.when.includes(i.status) && !(a.action === "resolved" && resolveBlocked)).map((a) => (
                   <button key={a.action} className={`btn ${a.cls}`} disabled={busy} onClick={() => doAction(a.action)}>
                     {a.label}
                   </button>
@@ -114,17 +145,31 @@ export default function IncidentDetail({ incident: i, station, user, stations, o
                 </label>
               </div>
             )}
-            {canAct && open && (
+            {pending && (
+              <div className="notice" role="status" style={{ marginTop: 10 }}>
+                <strong>Handoff pending:</strong> {pending.fromName} to {pending.toName}, requested by {pending.initiatedBy} · {dt(pending.initiatedAt)}. Reason: {pending.reason}
+                {(incoming || canCancel) && (
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8, width: "100%" }}>
+                    <input className="pick" style={{ flex: 1, minWidth: 180 }} value={decisionNote} onChange={(e) => setDecisionNote(e.target.value)} placeholder={incoming ? "Note (required to reject)" : "Note (optional)"} />
+                    {incoming && <button className="btn sm" disabled={busy} onClick={() => run(async () => { await api.decideHandoff(i.id, pending.id, "accept", decisionNote); setDecisionNote(""); })}>Accept handoff</button>}
+                    {incoming && <button className="btn ghost sm" disabled={busy || !decisionNote.trim()} onClick={() => run(async () => { await api.decideHandoff(i.id, pending.id, "reject", decisionNote); setDecisionNote(""); })}>Reject</button>}
+                    {canCancel && <button className="btn ghost sm" disabled={busy} onClick={() => run(async () => { await api.decideHandoff(i.id, pending.id, "cancel", decisionNote); setDecisionNote(""); })}>Cancel handoff</button>}
+                  </div>
+                )}
+              </div>
+            )}
+            {canAct && open && !pending && perms.includes("incidents:handoff") && (
               <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
-                <select className="pick" value={reassignTo} onChange={(e) => setReassignTo(e.target.value)}>
-                  <option value="">Reassign to station…</option>
+                <select className="pick" value={handoffTo} onChange={(e) => setHandoffTo(e.target.value)}>
+                  <option value="">Hand off to station…</option>
                   {stations.filter((s) => s.id !== i.stationId && s.active).map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
-                <button className="btn ghost sm" disabled={!reassignTo || busy}
-                  onClick={() => run(() => api.reassign(i.id, Number(reassignTo), "hand-off"))}>
-                  Hand off
+                <input className="pick" style={{ flex: 1, minWidth: 180 }} value={handoffReason} onChange={(e) => setHandoffReason(e.target.value)} placeholder="Reason for handoff (required)" />
+                <button className="btn ghost sm" disabled={!handoffTo || !handoffReason.trim() || busy}
+                  onClick={() => run(async () => { await api.handoff(i.id, Number(handoffTo), handoffReason.trim()); setHandoffTo(""); setHandoffReason(""); })}>
+                  Request handoff
                 </button>
               </div>
             )}
@@ -147,6 +192,21 @@ export default function IncidentDetail({ incident: i, station, user, stations, o
               {i.arrivedAt && <li><span className="t">{dt(i.arrivedAt)}</span><span>Arrived on scene</span></li>}
               {i.resolvedAt && <li><span className="t">{dt(i.resolvedAt)}</span><span>Resolved</span></li>}
             </ul>
+            {i.handoffs?.length > 0 && (
+              <>
+                <h3 style={{ marginTop: 14 }}>Handoff history</h3>
+                <ul className="timeline">
+                  {i.handoffs.map((h) => (
+                    <li key={h.id}>
+                      <span className="t">{dt(h.initiatedAt)}</span>
+                      <span>{h.fromName} to {h.toName} · {h.status.toUpperCase()} · by {h.initiatedBy} · {h.reason}
+                        {h.decidedAt && <em style={{ color: "var(--mute)" }}> · {h.status} by {h.decidedBy} {dt(h.decidedAt)}{h.note ? `: ${h.note}` : ""}</em>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
           <div className="panel">
             <h3>Notes</h3>

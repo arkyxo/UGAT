@@ -1,10 +1,11 @@
+import { CONCEPTS } from "../engine/lexicon.js";
 import React, { useCallback, useEffect, useState } from "react";
 import { useLoadStage } from "../hooks/useLoadStage.js";
 import { Trash2, Inbox as InboxIcon, Bot, Check, Camera, ShieldCheck, Undo2 } from "lucide-react";
 import PageHeader from "../components/PageHeader.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
-import { fetchInbox, resolveInboxItem, confirmInboxItem, clearInbox, inboxToDataset } from "../api/client.js";
+import { fetchInbox, resolveInboxItem, confirmInboxItem, clearInbox, inboxToDataset, can, fetchPhoto, friendlyError, correctInboxItem } from "../api/client.js";
 import { fmt } from "../engine/format.js";
 import { reportVerdict, VERDICTS } from "../engine/verdict.js";
 
@@ -44,6 +45,23 @@ function VerdictCell({ r }) {
   );
 }
 
+function AuthPhoto({ id, title }) {
+  const [url, setUrl] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true, made = null;
+    fetchPhoto(id).then((u) => { if (live) { made = u; setUrl(u); } else URL.revokeObjectURL(u); }).catch(() => live && setFailed(true));
+    return () => { live = false; if (made) URL.revokeObjectURL(made); };
+  }, [id]);
+  if (failed) return <span className="note">Photo unavailable</span>;
+  if (!url) return <span className="note">Loading photo...</span>;
+  return (
+    <a href={url} target="_blank" rel="noreferrer" title={title}>
+      <img className="photothumb" src={url} alt={`Photo for report ${id}`} />
+    </a>
+  );
+}
+
 function PhotoCell({ r }) {
   const p = r.photo;
   if (!p) return <span className="note">-</span>;
@@ -56,9 +74,7 @@ function PhotoCell({ r }) {
   ].filter(Boolean).join("\n");
   return (
     <div className="photocell">
-      <a href={`/api/photo/${r.id}`} target="_blank" rel="noreferrer" title={details}>
-        <img className="photothumb" src={`/api/photo/${r.id}`} alt={`Photo for report ${r.id}`} loading="lazy" />
-      </a>
+      <AuthPhoto id={r.id} title={details} />
       <span className="photochecks">
         {photoChecks(p).map((c) => <span key={c.text} className={`badge ${c.cls}`}>{c.text}</span>)}
         {p.gps && (
@@ -71,7 +87,19 @@ function PhotoCell({ r }) {
   );
 }
 
-export default function Inbox({ onUse }) {
+export default function Inbox({ onUse, user }) {
+  const canConfirm = can(user, "confirm"), canResolve = can(user, "resolve"), canClear = can(user, "clear"), canCorrect = can(user, "reports:correct");
+  const [fix, setFix] = useState(null);
+  async function saveFix() {
+    try {
+      const body = { reason: fix.reason };
+      if (fix.c !== fix.orig.c) body.c = fix.c;
+      if (fix.a !== fix.orig.a) body.a = fix.a;
+      await correctInboxItem(fix.id, body);
+      setFix(null);
+      load();
+    } catch (e) { setErr(e.detail || friendlyError(e)); }
+  }
   const [inbox, setInbox] = useState(null);
   const [err, setErr] = useState("");
   const loading = inbox === null && !err;
@@ -105,8 +133,8 @@ export default function Inbox({ onUse }) {
     try {
       await clearInbox();
       await load();
-    } catch {
-      setErr("Could not clear the inbox. Is the API running?");
+    } catch (e) {
+      setErr(e.status ? friendlyError(e) : "Could not clear the inbox. Is the API running?");
     }
   }
 
@@ -120,7 +148,8 @@ export default function Inbox({ onUse }) {
     } catch (e) {
       setErr(e.status === 404 && !e.code
         ? "The API server is running old code without the Confirm feature. Stop npm run dev with Ctrl+C and start it again."
-        : e.code === "not_found" ? "That report no longer exists. The inbox will refresh." : "Could not update the report. Is the API running?");
+        : e.code === "not_found" ? "That report no longer exists. The inbox will refresh."
+        : e.status === 401 || e.status === 403 ? friendlyError(e) : "Could not update the report. Is the API running?");
     }
   }
 
@@ -167,7 +196,7 @@ export default function Inbox({ onUse }) {
             {items.length > 0 && (
               <span className="count">{confirmedCount} of {items.length} confirmed, counted in Reports analysed</span>
             )}
-            {items.length > 0 && (
+            {items.length > 0 && canClear && (
               <button className="btn ghost sm" onClick={clearAll}>
                 <Trash2 size={14} aria-hidden="true" /> Clear all
               </button>
@@ -206,9 +235,27 @@ export default function Inbox({ onUse }) {
                 {sorted.map((r) => (
                   <tr key={r.id}>
                     <td data-label="Received">{fmt(r.date)}</td>
-                    <td data-label="From">{r.from || "-"}</td>
+                    <td data-label="From">{r.from || (r.fromHidden ? "Hidden for your role" : "-")}</td>
                     <td data-label="Report">{r.text}</td>
-                    <td data-label="Place">{r.a || "Unknown"}</td>
+                    <td data-label="Place">
+                      {fix?.id === r.id ? (
+                        <span className="fixform">
+                          <select className="pick" value={fix.c ?? ""} onChange={(e) => setFix({ ...fix, c: e.target.value })} aria-label="Problem category">
+                            {Object.entries(CONCEPTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                          </select>
+                          <input className="pick" value={fix.a} onChange={(e) => setFix({ ...fix, a: e.target.value })} aria-label="Location" />
+                          <input className="pick" value={fix.reason} onChange={(e) => setFix({ ...fix, reason: e.target.value })} placeholder="Reason (required)" aria-label="Reason for correction" />
+                          <button className="btn sm" disabled={fix.reason.trim().length < 5 || (fix.c === fix.orig.c && fix.a === fix.orig.a)} onClick={saveFix}>Save</button>
+                          <button className="btn ghost flush" onClick={() => setFix(null)}>Cancel</button>
+                        </span>
+                      ) : (
+                        <>
+                          {r.c && CONCEPTS[r.c] ? `${CONCEPTS[r.c]} · ` : ""}{r.a || "Unknown"}
+                          {r.corrections?.length > 0 && <span className="note" title={r.corrections.map((x) => `${x.by}: ${x.reason}`).join("\n")}> (corrected {r.corrections.length}x, was {CONCEPTS[r.original?.c] ?? r.original?.c} · {r.original?.a})</span>}
+                          {canCorrect && <button className="btn ghost flush" onClick={() => setFix({ id: r.id, c: r.c ?? "other", a: r.a ?? "", reason: "", orig: { c: r.c ?? "other", a: r.a ?? "" } })}>Correct</button>}
+                        </>
+                      )}
+                    </td>
                     <td data-label="Photo"><PhotoCell r={r} /></td>
                     <td data-label="Real?"><VerdictCell r={r} /></td>
                     <td data-label="Priority"><StatusBadge tone={r.priority} /></td>
@@ -216,10 +263,14 @@ export default function Inbox({ onUse }) {
                       {r.confirmedAt ? (
                         <span className="confirmcell">
                           <StatusBadge tone="resolved">Confirmed {fmt(new Date(r.confirmedAt))}</StatusBadge>
-                          <button className="btn ghost flush" onClick={() => setConfirm(r.id, false)}>
-                            <Undo2 size={13} aria-hidden="true" /> Undo
-                          </button>
+                          {canConfirm && (
+                            <button className="btn ghost flush" onClick={() => setConfirm(r.id, false)}>
+                              <Undo2 size={13} aria-hidden="true" /> Undo
+                            </button>
+                          )}
                         </span>
+                      ) : !canConfirm ? (
+                        <StatusBadge tone="open">Not confirmed</StatusBadge>
                       ) : (
                         <button className="btn ghost flush" onClick={() => setConfirm(r.id, true)}>
                           <ShieldCheck size={13} aria-hidden="true" /> Confirm
@@ -229,10 +280,12 @@ export default function Inbox({ onUse }) {
                     <td data-label="Status">
                       {r.resolvedAt ? (
                         <StatusBadge tone="resolved">Resolved {fmt(r.resolvedAt)}</StatusBadge>
+                      ) : !canResolve ? (
+                        <StatusBadge tone="open" />
                       ) : (
                         <button
                           className="btn ghost flush"
-                          onClick={async () => { await resolveInboxItem(r.id); load(); }}
+                          onClick={async () => { try { await resolveInboxItem(r.id); load(); } catch (e) { setErr(friendlyError(e)); } }}
                         >
                           <Check size={13} aria-hidden="true" /> Mark resolved
                         </button>

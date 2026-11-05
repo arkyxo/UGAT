@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "data");
+const DIR = process.env.UGAT_DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), "data");
 
 const files = new Map();
 
@@ -53,6 +53,27 @@ export function collection(name, seed) {
         Object.assign(item, typeof patch === "function" ? patch(item) : patch);
         await save(name, state);
         return item;
+      });
+    },
+    mutate(id, fn) {
+      return withLock(async () => {
+        const state = await load(name, seed);
+        const item = state.items.find((i) => i.id === id);
+        if (!item) return { error: "not_found" };
+        const out = fn(item);
+        if (out.error) return out;
+        Object.assign(item, out.patch);
+        await save(name, state);
+        return { item };
+      });
+    },
+    remove(id) {
+      return withLock(async () => {
+        const state = await load(name, seed);
+        const before = state.items.length;
+        state.items = state.items.filter((i) => i.id !== id);
+        if (state.items.length !== before) await save(name, state);
+        return state.items.length !== before;
       });
     },
     ensure() {

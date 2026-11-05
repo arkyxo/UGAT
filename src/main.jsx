@@ -1,6 +1,9 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App.jsx";
+import Landing from "./landing/Landing.jsx";
 import "./styles.css";
 
-createRoot(document.getElementById("root")).render(<App />);
+const App = lazy(() => import("./App.jsx"));
+const dashboard = /^\/dashboard(\/|$)/.test(window.location.pathname);
+
+createRoot(document.getElementById("root")).render(dashboard ? <Suspense fallback={null}><App /></Suspense> : <Landing />);

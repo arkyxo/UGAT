@@ -19,7 +19,7 @@ export default function Timeline({ reports, returns, range }) {
     <div className="tl">
       <div className="tllegend">
         <span><span className="lgicon ok"><Check size={11} aria-hidden="true" /></span>Resolved</span>
-        <span><span className="lgicon warn"><AlertTriangle size={11} aria-hidden="true" /></span>Previous repair / returned</span>
+        <span><span className="lgicon warn"><AlertTriangle size={11} aria-hidden="true" /></span>Came back after a fix, open</span>
         <span><span className="lgicon mute"><Clock size={11} aria-hidden="true" /></span>Unresolved</span>
       </div>
       <svg viewBox={`0 0 ${W} 120`} width="100%" style={{ minWidth: 560 }} role="img" aria-label="Evidence timeline">
@@ -31,7 +31,7 @@ export default function Timeline({ reports, returns, range }) {
           const back = returns.includes(r);
           const x = X(r.date);
           const status = r.resolvedAt ? "ok" : back ? "warn" : "mute";
-          const label = r.resolvedAt ? `Resolved ${fmt(r.resolvedAt)}` : back ? "Returned" : "Unresolved";
+          const label = r.resolvedAt ? `Resolved ${fmt(r.resolvedAt)}` : back ? "Came back, open" : "Unresolved";
           const Icon = r.resolvedAt ? Check : back ? AlertTriangle : Clock;
           return (
             <g key={r.id} className={`tlm ${status} ${sel?.id === r.id ? "sel" : ""}`}
@@ -51,7 +51,7 @@ export default function Timeline({ reports, returns, range }) {
         <div className="tldetails">
           <b>Report #{sel.id}</b> — {fmt(sel.date)}
           {sel.resolvedAt ? ` · resolved ${fmt(sel.resolvedAt)}` : " · unresolved"}
-          {returns.includes(sel) && " · returned"}
+          {returns.includes(sel) && " · came back after a fix"}
           <p>{sel.text}</p>
         </div>
       )}

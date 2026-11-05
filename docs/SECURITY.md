@@ -25,6 +25,13 @@ their own incident queue with reporter PII masked; departments see only their
 own escalations. Least privilege is applied per role; see
 `docs/DATA_PRIVACY.md` for the full control list.
 
+Both the LGU dashboard and the Emergency Response Portal have a sign-in page.
+No PIN is built into either frontend. Every administrative `/api` route checks
+the role on the server and returns 401 (not signed in or session expired) or
+403 (wrong role). Citizen intake (`POST /api/ingest`, `POST /api/incidents`)
+stays open with validation and a per-address rate limit. `server/security.test.js`
+covers these rules.
+
 ## 3. Secrets and configuration
 
 - Store API keys and credentials in environment variables or a managed secret store.

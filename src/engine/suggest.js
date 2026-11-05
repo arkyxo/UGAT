@@ -11,3 +11,16 @@ const SUGGESTIONS = {
 
 export const suggestFor = (c, a) =>
   (SUGGESTIONS[c] ?? ((x) => `Inspect the site at ${x}, resolve the immediate cause, and schedule a follow-up visit to confirm the problem stays fixed.`))(a);
+
+const ABBREVIATION = /\b(?:St|Str|Ave|Av|Blvd|Rd|Hwy|Brgy|Bgy|Prk|Sto|Sta|Cor|Dr|Mr|Mrs|Ms|Engr|Hon|Gen|No|Jr|Sr|Mt|vs|e\.g|i\.e)\.$/i;
+
+export function splitSteps(text) {
+  const steps = [];
+  let cur = "";
+  for (const part of String(text ?? "").trim().split(/(?<=[.!?])\s+/)) {
+    cur = cur ? `${cur} ${part}` : part;
+    if (!ABBREVIATION.test(cur)) { steps.push(cur); cur = ""; }
+  }
+  if (cur) steps.push(cur);
+  return steps.filter(Boolean);
+}

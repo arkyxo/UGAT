@@ -1,6 +1,7 @@
 import React from "react";
-import { LayoutDashboard, AlertCircle, FileUp, Inbox } from "lucide-react";
+import { LayoutDashboard, AlertCircle, FileUp, Inbox, LogOut } from "lucide-react";
 import ThemeToggle from "./ThemeToggle.jsx";
+import { ROLE_LABEL } from "../api/client.js";
 
 const NAV = [
   { id: "dashboard", label: "Overview", icon: LayoutDashboard },
@@ -9,7 +10,7 @@ const NAV = [
   { id: "import", label: "Import Data", icon: FileUp },
 ];
 
-export default function AppSidebar({ screen, onNavigate, theme, onToggleTheme }) {
+export default function AppSidebar({ screen, onNavigate, theme, onToggleTheme, user, onSignOut }) {
   return (
     <nav className="sidebar" aria-label="Main navigation">
       <div className="brand">
@@ -31,6 +32,12 @@ export default function AppSidebar({ screen, onNavigate, theme, onToggleTheme })
         ))}
       </div>
       <div className="sidefoot">
+        {user && <span className="userchip sideuser"><b>{user.name}</b>{ROLE_LABEL[user.role] ?? user.role}</span>}
+        {user && (
+          <button className="btn ghost sm" onClick={onSignOut} aria-label="Sign out" title="Sign out">
+            <LogOut size={14} aria-hidden="true" />
+          </button>
+        )}
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
     </nav>

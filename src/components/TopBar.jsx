@@ -1,8 +1,10 @@
 import React from "react";
 import DatasetNotice from "./DatasetNotice.jsx";
+import { LogOut } from "lucide-react";
 import ThemeToggle from "./ThemeToggle.jsx";
+import { ROLE_LABEL } from "../api/client.js";
 
-export default function TopBar({ datasetName, hasImported, onSwitch, theme, onToggleTheme }) {
+export default function TopBar({ datasetName, hasImported, onSwitch, theme, onToggleTheme, user, onSignOut }) {
   const showingImported = !!datasetName;
   return (
     <header className="topbar">
@@ -15,6 +17,12 @@ export default function TopBar({ datasetName, hasImported, onSwitch, theme, onTo
         )}
         <DatasetNotice name={datasetName} />
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        {user && <span className="userchip"><b>{user.name}</b>{ROLE_LABEL[user.role] ?? user.role}</span>}
+        {user && (
+          <button className="btn ghost sm" onClick={onSignOut}>
+            <LogOut size={14} aria-hidden="true" /> Sign out
+          </button>
+        )}
       </span>
     </header>
   );

@@ -7,7 +7,7 @@ import { callVision, hasKey } from "./llm.js";
 import { photoCheckPrompt } from "./prompts.js";
 import { CONCEPTS } from "../src/engine/lexicon.js";
 
-export const PHOTO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "data", "photos");
+export const PHOTO_DIR = path.join(process.env.UGAT_DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), "data"), "photos");
 export const CAPTURE_TTL_MS = 5 * 60 * 1000;
 export const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
 const DUPLICATE_BITS = 6;

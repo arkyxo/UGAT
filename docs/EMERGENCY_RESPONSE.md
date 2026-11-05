@@ -64,7 +64,9 @@ VITE_API_BASE=https://ugat-api.example.com npm run build:portal
   alone in dev on :5174. It is deliberately not linked from the main app's
   navigation — stations open their own portal address.
 - API calls, the SSE stream, and photo URLs all honour `VITE_API_BASE`.
-  EventSource cannot send headers, so the stream token goes in `?token=`.
+  EventSource cannot send headers, so the portal first asks `POST /api/stream-ticket`
+  (with the session token in the `Authorization` header) for a single-use, 60 second ticket,
+  then opens `/api/stream?ticket=...`. Session tokens never go in a URL.
 - The backend answers CORS preflights and attaches allow-origin headers for
   every origin in `PORTAL_ORIGIN` (localhost dev origins are built in).
 
@@ -105,9 +107,16 @@ Escalation: `notified → acknowledged → in_progress → resolved`.
 
 | Endpoint | Access | Purpose |
 |---|---|---|
-| `POST /api/login` | open | `{username, pin}` → `{token, user}`; 5 failures per account+IP → 429 for 5 min |
-| `GET /api/stream?audience=&token=` | staff | SSE stream (`operators`, `station:N`, `dept:x`, `all`) |
-| `POST /api/incidents` | open | resident emergency report (same path Telegram uses) |
+| `POST /api/login` | open | `{username, pin}` → `{token, user}`; 5 failures per account+IP → 429 for 5 min, 10 per account from any IP → 429 for 15 min |
+| `POST /api/logout` | staff | ends the session |
+| `POST /api/stream-ticket` | staff | `{audience}` → single-use 60 s ticket; `all` is admin-only |
+| `GET /api/stream?ticket=` | ticket | SSE stream (`operators`, `station:N`, `dept:x`, `all`) |
+| `POST /api/incidents` | open, rate-limited | resident emergency report (same path Telegram uses) |
+| `POST /api/ingest` | open, rate-limited | resident civic report |
+| `GET /api/inbox`, `GET /api/photo/:id` | operator/exec/admin | live inbox; executives do not see reporter contact details |
+| `POST /api/inbox/:id/confirm`, `/resolve` | operator/admin | audit-logged |
+| `DELETE /api/inbox` | admin | audit-logged |
+| `POST /api/label`, `/explain`, `/ask`, `/suggest` | operator/exec/admin | AI calls |
 | `GET /api/incidents` | staff | stations see only their own queue |
 | `POST /api/incidents/:id/verify` | operator/exec/admin | confirm → fire auto-dispatches nearest station |
 | `POST /api/incidents/:id/reject` | operator/exec/admin | mark `false_alarm` (record retained) |
@@ -116,11 +125,12 @@ Escalation: `notified → acknowledged → in_progress → resolved`.
 | `POST /api/incidents/:id/action` | staff | `acknowledged`/`responding`/`on_scene`/`resolved` |
 | `POST /api/incidents/:id/notes` | staff | append response note |
 | `GET /api/incidents/:id/photo` | staff | serves an attached photo (reserved; gallery photos go through the camera Mini App instead) |
-| `GET/POST /api/stations[/:id/active]` | staff | station list / toggle eligibility |
-| `POST /api/escalations` | open (analyst) | `{c, a, reports[]}` → AI assess → notify officials + verified incident auto-dispatched to nearest station |
+| `GET /api/stations` | staff | station list |
+| `POST /api/stations/:id/active` | operator/admin | toggle eligibility |
+| `POST /api/escalations` | operator/exec/admin | `{c, a, reports[]}` → AI assess → notify officials + verified incident auto-dispatched to nearest station |
 | `GET /api/escalations` | staff | dept users see only their department |
 | `POST /api/escalations/:id/status` | dept/exec/admin | advance the escalation |
-| `GET /api/audit` | operator/exec/admin | audit trail |
+| `GET /api/audit` | exec/admin | audit trail |
 
 ## Real-time delivery
 
@@ -197,11 +207,11 @@ Escalation: `notified → acknowledged → in_progress → resolved`.
 
 - JSON file stores; single-process. Fine for the pilot — swap `server/db.js`
   for a real DB to scale.
-- Staff sessions are in-memory; server restart logs everyone out. Sessions use
-  192-bit CSPRNG tokens with a 12 h TTL; PINs are SHA-256 at rest; logins are
-  throttled (5 misses per account+IP → 5 min lockout).
-- `?token=` in the SSE URL is required because EventSource can't set headers;
-  use short-lived tokens or cookies in production.
+- Sessions use 256-bit CSPRNG tokens, stored only as SHA-256 hashes, with a
+  12 h maximum lifetime and a 2 h idle timeout. PINs are salted scrypt hashes
+  (older SHA-256 hashes are upgraded on the next sign-in). Logins are
+  throttled and every success, failure and lockout is audit-logged.
+- Tokens are never accepted in a URL. The SSE stream uses single-use 60 s tickets.
 - No delivery guarantee claim: SSE latency is typically sub-second locally but
   is not measured end-to-end; missed events are recovered by reconnect replay
   + REST refetch, not by a durable queue.

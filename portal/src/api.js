@@ -16,10 +16,15 @@ export function clearSession() {
   try { localStorage.removeItem("ugat-erp-token"); localStorage.removeItem("ugat-erp-user"); } catch {}
 }
 
+const SESSION_ERRORS = new Set(["sign_in_required", "session_expired"]);
+export const isSessionError = (e) => SESSION_ERRORS.has(e?.code);
+
+const authHeader = () => (getToken() ? { authorization: `Bearer ${getToken()}` } : {});
+
 async function req(path, opts = {}) {
   const res = await fetch(base + path, {
     ...opts,
-    headers: { "content-type": "application/json", authorization: `Bearer ${getToken()}`, ...(opts.headers || {}) },
+    headers: { "content-type": "application/json", ...authHeader(), ...(opts.headers || {}) },
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -38,10 +43,11 @@ export const api = {
       body: JSON.stringify({ username, pin }),
     }).then(async (r) => {
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw Object.assign(new Error(d.error || "login_failed"), { code: d.error });
+      if (!r.ok) throw Object.assign(new Error(d.error || "login_failed"), { code: d.error, retryAfterSec: d.retryAfterSec });
       return d;
     }),
   me: () => req("/api/me"),
+  logout: () => req("/api/logout", { method: "POST", body: "{}" }).catch(() => {}),
   incidents: () => req("/api/incidents"),
   incident: (id) => req(`/api/incidents/${id}`),
   action: (id, action, note) => req(`/api/incidents/${id}/action`, { method: "POST", body: JSON.stringify({ action, note }) }),
@@ -52,13 +58,34 @@ export const api = {
   reject: (id, reason) => req(`/api/incidents/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
   dispatch: (id, stationId) => req(`/api/incidents/${id}/dispatch`, { method: "POST", body: JSON.stringify({ stationId }) }),
   escalations: () => req("/api/escalations"),
+  handoff: (id, toStationId, reason) => req(`/api/incidents/${id}/handoffs`, { method: "POST", body: JSON.stringify({ toStationId, reason }) }),
+  decideHandoff: (id, hid, decision, note) => req(`/api/incidents/${id}/handoffs/${hid}/${decision}`, { method: "POST", body: JSON.stringify({ note }) }),
+  contact: (id) => req(`/api/incidents/${id}/contact`),
+  escSeverity: (id, decision, severity, reason) => req(`/api/escalations/${id}/severity`, { method: "POST", body: JSON.stringify({ decision, severity, reason }) }),
+  incSeverity: (id, decision, severity, reason) => req(`/api/incidents/${id}/severity`, { method: "POST", body: JSON.stringify({ decision, severity, reason }) }),
   escStatus: (id, status, note) => req(`/api/escalations/${id}/status`, { method: "POST", body: JSON.stringify({ status, note }) }),
-  photoUrl: (id) => `${base}/api/incidents/${id}/photo?token=${encodeURIComponent(getToken())}`,
+  photo: async (id) => {
+    const res = await fetch(`${base}/api/incidents/${id}/photo`, { headers: authHeader() });
+    if (!res.ok) throw Object.assign(new Error("photo_unavailable"), { status: res.status });
+    return URL.createObjectURL(await res.blob());
+  },
 };
 
-export function stream(audience, handlers) {
-  const url = `${base}/api/stream?audience=${encodeURIComponent(audience)}&token=${encodeURIComponent(getToken())}`;
-  const es = new EventSource(url);
-  for (const [type, fn] of Object.entries(handlers)) es.addEventListener(type, fn);
-  return es;
+export function stream(audience, handlers, { onOpen, onError } = {}) {
+  let es = null, stopped = false, timer = null;
+  const connect = async () => {
+    try {
+      const { ticket } = await req("/api/stream-ticket", { method: "POST", body: JSON.stringify({ audience }) });
+      if (stopped) return;
+      es = new EventSource(`${base}/api/stream?ticket=${encodeURIComponent(ticket)}`);
+      for (const [type, fn] of Object.entries(handlers)) es.addEventListener(type, fn);
+      es.onopen = () => onOpen?.();
+      es.onerror = () => { es.close(); onError?.(); if (!stopped) timer = setTimeout(connect, 3000); };
+    } catch (e) {
+      onError?.(e);
+      if (!stopped && !isSessionError(e) && e.code !== "forbidden") timer = setTimeout(connect, 5000);
+    }
+  };
+  connect();
+  return { close() { stopped = true; clearTimeout(timer); es?.close(); } };
 }

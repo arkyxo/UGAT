@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { reports as demoReports, PLANTED_PROBLEMS, YEAR } from "./data/reports.js";
 import { rangeOf } from "./data/importCsv.js";
 import { detect, score } from "./engine/detect.js";
-import { labelReports, friendlyError, fetchInbox, inboxToDataset } from "./api/client.js";
+import { labelReports, friendlyError, fetchInbox, inboxToDataset, getStaff, fetchMe, staffLogout, can } from "./api/client.js";
+import SignIn from "./screens/SignIn.jsx";
 import AppSidebar from "./components/AppSidebar.jsx";
 import TopBar from "./components/TopBar.jsx";
 import FloatingAssistant from "./components/FloatingAssistant.jsx";
@@ -15,6 +16,8 @@ import Inbox from "./screens/Inbox.jsx";
 
 export default function App() {
   const [screen, setScreen] = useState("dashboard");
+  const [user, setUser] = useState(() => getStaff()?.user ?? null);
+  const [authNote, setAuthNote] = useState("");
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "light");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -79,12 +82,23 @@ export default function App() {
   }
 
   useEffect(() => {
+    const onOut = (e) => {
+      setUser(null);
+      setAuthNote(e.detail === "session_expired" ? "Your session expired. Sign in again." : "Please sign in to continue.");
+    };
+    window.addEventListener("ugat:signedout", onOut);
+    if (getStaff()) fetchMe().then(({ user: u }) => setUser(u)).catch(() => { });
+    return () => window.removeEventListener("ugat:signedout", onOut);
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
     fetchInbox().then(({ items }) => {
       if (!items.some((i) => i.confirmedAt)) return;
       const { reports: rows, labels: l } = inboxToDataset(items);
       loadLive(rows, l);
     }).catch(() => { });
-  }, []);
+  }, [user?.username]);
 
   const mergeLive = (prev, rows, fresh) => {
     const out = {};
@@ -140,13 +154,24 @@ export default function App() {
     setScreen("issues");
   }
 
+  async function signOut() {
+    await staffLogout();
+    setUser(null);
+    setAuthNote("You signed out.");
+    setScreen("dashboard");
+  }
+
+  if (!user || !can(user, "dashboard:view")) {
+    return <SignIn notice={authNote} theme={theme} onSignedIn={(u) => { setUser(u); setAuthNote(""); }} />;
+  }
+
   return (
     <div className="shell">
-      <AppSidebar screen={screen} onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />
+      <AppSidebar screen={screen} onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} user={user} onSignOut={signOut} />
       <div className="maincol">
         <TopBar
           datasetName={datasetName} hasImported={!!imported} onSwitch={switchTo}
-          theme={theme} onToggleTheme={toggleTheme}
+          theme={theme} onToggleTheme={toggleTheme} user={user} onSignOut={signOut}
         />
         <main className="content">
           <div className="screen" key={screen}>
@@ -160,9 +185,9 @@ export default function App() {
               onAnalyse={analyse} onOpenIssue={openIssue} onNavigate={navigate} theme={theme}
             />
           )}
-          {screen === "issues" && <Issues run={run} sel={issueSel} onSelect={setIssueSel} demo={demo} range={range} />}
+          {screen === "issues" && <Issues run={run} sel={issueSel} onSelect={setIssueSel} demo={demo} range={range} user={user} />}
           {screen === "assistant" && <Assistant chat={chat} demo={demo} />}
-          {screen === "inbox" && <Inbox onUse={loadLive} />}
+          {screen === "inbox" && <Inbox onUse={loadLive} user={user} />}
           {screen === "import" && (
             <ImportData
               active={key} demoCount={demoReports.length} imported={imported}

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import ReportTable from "./ReportTable.jsx";
 import { useLoadStage } from "../hooks/useLoadStage.js";
-import { askUgat, friendlyError } from "../api/client.js";
+import { askUgat, friendlyError, unverifiedOf } from "../api/client.js";
 
 const DEMO_CHIPS = [
   "Which problems keep coming back?",
@@ -38,10 +38,10 @@ export function useUgatChat(items, flagged) {
     setMsgs((m) => [...m, { role: "user", text: question }]);
     setBusy(true);
     try {
-      const text = await askUgat(question, items, flagged);
-      const ids = [...new Set([...text.matchAll(/#(\d+)/g)].map((m) => +m[1]))];
-      const cited = ids.map((id) => items.find((r) => r.id === id)).filter(Boolean).slice(0, 8);
-      setMsgs((m) => [...m, { role: "bot", text, cited }]);
+      const r = await askUgat(question, items, flagged);
+      const ids = r.citations?.sentences?.flatMap((s) => s.cites) ?? [];
+      const cited = [...new Set(ids)].map((id) => items.find((x) => x.id === id)).filter(Boolean).slice(0, 8);
+      setMsgs((m) => [...m, { role: "bot", text: r.text, cited, ai: true, unverified: unverifiedOf(r).filter((s) => s.fabricated.length || /cause/.test(s.why)) }]);
     } catch (e) {
       setMsgs((m) => [...m, { role: "bot", text: friendlyError(e), cited: [] }]);
     }
@@ -58,7 +58,8 @@ function Messages({ msgs, busy, stage, secs, empty }) {
       {msgs.length === 0 && !busy && <p className="note" style={{ marginTop: 0 }}>{empty}</p>}
       {msgs.map((m, i) => (
         <div key={i} className={`msg ${m.role}`}>
-          <div className="bubble">{m.text}</div>
+          <div className="bubble">{m.ai && <span className="chip" style={{ marginRight: 6 }}>AI Suggestion</span>}{m.text}</div>
+          {m.unverified?.length > 0 && <ul className="note unverified">{m.unverified.map((s, k) => <li key={k}><span className="chip warn">Unverified</span> {s.text} <em>({s.why})</em></li>)}</ul>}
           {m.cited?.length > 0 && <ReportTable reports={m.cited} showId />}
         </div>
       ))}

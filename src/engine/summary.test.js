@@ -22,7 +22,7 @@ describe("evidence summary", () => {
     expect(s).toContain("#2 | 2026-03-02 | Flood again | not resolved");
   });
   it("counts the return after resolution", () => {
-    expect(s).toContain("Returned after resolution:** 1 time");
+    expect(s).toContain("Came back after a fix:** 1 report filed after an earlier one was marked resolved");
   });
   it("carries a review disclaimer", () => {
     expect(s).toMatch(/staff review/i);

@@ -104,7 +104,6 @@ PORT=                  # API port (default 8787)
 PORTAL_ORIGIN=         # extra allowed origins for the deployed portal
 PUBLIC_URL=            # https tunnel origin for Telegram photos
 VITE_API_BASE=         # portal build-time backend origin (deployed portal)
-VITE_DEMO_PIN=         # portal auto-sign-in PIN
 ```
 
 Do not commit `.env` files. Confirm the selected hosting platform's secret-management guidance before deployment.

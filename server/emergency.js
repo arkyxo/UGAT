@@ -4,6 +4,7 @@ import { emergencyPrompt } from "./prompts.js";
 import { publish } from "./events.js";
 import { coordsFor, mapsLink, parseCoords } from "./geo.js";
 import { nearestEligible, stationsByDistance } from "./stations.js";
+import { hasPermission, canAccessStation, maskPhones, roundCoord } from "./permissions.js";
 
 export const incidents = collection("incidents", { nextId: 0, items: [] });
 
@@ -74,31 +75,55 @@ const PHONE = /(?:\+?63|0)\s?9\d{2}[\s-]?\d{3}[\s-]?\d{4}/;
 
 const ref = (id) => `INC-${String(id).padStart(4, "0")}`;
 
-function publicIncident(i, maskPII = false) {
+const OPEN = ["dispatched", "acknowledged", "responding", "on_scene"];
+
+const publicIncident = (i) => ({ ...i, ref: ref(i.id) });
+
+const pendingHandoff = (i) => (i.handoffs ?? []).find((h) => h.status === "pending") ?? null;
+
+export function viewIncident(i, user) {
+  if (!i) return null;
+  const exact = hasPermission(user, "data:gps_exact");
+  const lat = exact ? i.lat : roundCoord(i.lat);
+  const lng = exact ? i.lng : roundCoord(i.lng);
   return {
     ...i,
     ref: ref(i.id),
-    mapsLink: mapsLink(i.lat, i.lng),
-    from: maskPII ? null : i.from,
-    contact: maskPII ? (i.contact ? "Held by operator desk" : null) : i.contact,
+    lat, lng,
+    mapsLink: mapsLink(lat, lng),
+    gpsPrecision: exact ? "exact" : "approximate",
+    text: maskPhones(i.text),
+    summary: maskPhones(i.summary),
+    from: hasPermission(user, "data:identity") ? i.from : null,
+    identityHidden: !hasPermission(user, "data:identity") && Boolean(i.from),
+    contact: null,
+    contactOnFile: Boolean(i.contact),
+    handoffs: i.handoffs ?? [],
+    pendingHandoff: pendingHandoff(i),
   };
 }
 
-export const stationView = (i) => (i ? publicIncident(i, true) : null);
+export const canSeeIncident = (user, i) =>
+  Boolean(i) && (canAccessStation(user, i.stationId) || (user?.role === "station" && pendingHandoff(i)?.to === user.stationId));
 
 export async function incidentsFor(user) {
-  const all = await incidents.all();
-  if (user?.role === "station") {
-    return all.filter((i) => i.stationId === user.stationId).map((i) => publicIncident(i, true));
-  }
-  return all.map((i) => publicIncident(i));
+  return (await incidents.all()).filter((i) => canSeeIncident(user, i)).map((i) => viewIncident(i, user));
 }
 
-function broadcast(i, extra = {}) {
-  const pub = publicIncident(i);
-  publish("operators", "incident.update", { incident: pub, ...extra });
-  publish("all", "incident.update", { incident: pub, ...extra });
-  if (i.stationId) publish(`station:${i.stationId}`, "incident.update", { incident: publicIncident(i, true), ...extra });
+export async function contactFor(id, user) {
+  const i = await incidents.get(Number(id));
+  if (!i) return { error: "not_found" };
+  await auditEvent("contact.viewed", user.username, ref(i.id), { onFile: Boolean(i.contact) });
+  return { contact: i.contact ?? null };
+}
+
+const brief = (i) => ({ id: i.id, ref: ref(i.id), status: i.status, stationId: i.stationId ?? null });
+
+function broadcast(i, type = "incident.update", stations = []) {
+  const data = { incident: brief(i) };
+  publish("operators", type, data);
+  publish("all", type, data);
+  for (const s of new Set([i.stationId, ...stations].filter(Boolean))) publish(`station:${s}`, type, data);
 }
 
 export async function createIncident({ text, from = null, contact = null, location = null, lat = null, lng = null, photoFileId = null, source = "telegram" }) {
@@ -109,7 +134,12 @@ export async function createIncident({ text, from = null, contact = null, locati
   const incident = await incidents.add({
     type: ai.type,
     status: coords || address ? "pending_verification" : "verification_required",
-    severity: ai.severity,
+    severity: "high",
+    aiProposedSeverity: ai.via === "ai" ? ai.severity : null,
+    approvedSeverity: null,
+    routingSeverity: "high",
+    severityStatus: ai.via === "ai" ? "pending_approval" : "keyword_only",
+    severityReview: null,
     summary: ai.summary || null,
     text, from, contact: foundContact,
     address: address || null,
@@ -124,9 +154,8 @@ export async function createIncident({ text, from = null, contact = null, locati
     rolledAt: null, arrivedAt: null, resolvedAt: null, resolution: null,
     notes: [],
   });
-  await auditEvent("incident.created", incident.from ?? source, ref(incident.id), { type: incident.type, severity: incident.severity });
-  publish("operators", "incident.new", { incident: publicIncident(incident) });
-  publish("all", "incident.new", { incident: publicIncident(incident) });
+  await auditEvent("incident.created", "citizen", ref(incident.id), { source, type: incident.type, severity: incident.severity });
+  broadcast(incident, "incident.new");
   return publicIncident(incident);
 }
 
@@ -148,8 +177,7 @@ export async function createVerifiedIncident({ type = "other", severity = "high"
     notes: [],
   });
   await auditEvent("incident.created", user?.username ?? source, ref(incident.id), { type, severity, source, escRef });
-  publish("operators", "incident.new", { incident: publicIncident(incident) });
-  publish("all", "incident.new", { incident: publicIncident(incident) });
+  broadcast(incident, "incident.new");
   return autoDispatch(incident.id, user);
 }
 
@@ -211,6 +239,7 @@ export async function dispatchTo(id, stationId, user, { automatic = false } = {}
   const station = (await stationsByDistance(null)).find((s) => s.id === Number(stationId));
   if (!station) return { error: "station_not_found" };
   if (!station.active) return { error: "station_inactive" };
+  if (!automatic && i.stationId) return { error: "already_assigned", detail: "use a handoff to move an assigned incident" };
   const updated = await incidents.update(i.id, (cur) => ({
     status: "dispatched",
     stationId: station.id,
@@ -219,19 +248,69 @@ export async function dispatchTo(id, stationId, user, { automatic = false } = {}
     acknowledgedAt: null,
   }));
   await auditEvent(automatic ? "incident.auto_dispatched" : "incident.dispatched", user?.username ?? "system", ref(i.id), { station: station.name });
-  const pub = publicIncident(updated);
-  publish(`station:${station.id}`, "incident.dispatched", { incident: publicIncident(updated, true) });
-  publish("operators", "incident.update", { incident: pub });
-  publish("all", "incident.update", { incident: pub });
-  return { incident: pub };
+  publish(`station:${station.id}`, "incident.dispatched", { incident: brief(updated) });
+  publish("operators", "incident.update", { incident: brief(updated) });
+  publish("all", "incident.update", { incident: brief(updated) });
+  return { incident: publicIncident(updated) };
 }
 
-export async function reassignIncident(id, stationId, user, reason = "") {
-  const i = await incidents.get(Number(id));
-  if (!i) return { error: "not_found" };
-  if (i.stationId === Number(stationId)) return { error: "same_station" };
-  await auditEvent("incident.reassigned", user.username, ref(i.id), { from: i.stationId, to: Number(stationId), reason });
-  return dispatchTo(id, stationId, user);
+export async function requestHandoff(id, toStationId, user, reason) {
+  const why = String(reason ?? "").trim().slice(0, 300);
+  if (!why) return { error: "reason_required" };
+  const to = (await stationsByDistance(null)).find((s) => s.id === Number(toStationId));
+  if (!to) return { error: "station_not_found" };
+  if (!to.active) return { error: "station_inactive" };
+  const now = new Date().toISOString();
+  const out = await incidents.mutate(Number(id), (i) => {
+    if (!canAccessStation(user, i.stationId)) return { error: "forbidden" };
+    if (!i.stationId || !OPEN.includes(i.status)) return { error: "bad_state", detail: `a ${i.status} incident cannot be handed off` };
+    if (i.stationId === to.id) return { error: "same_station" };
+    if (pendingHandoff(i)) return { error: "handoff_pending", detail: "another handoff is waiting for a decision" };
+    const list = i.handoffs ?? [];
+    const h = {
+      id: list.length + 1, from: i.stationId, fromName: i.stationName ?? null, to: to.id, toName: to.name,
+      initiatedBy: user.username, initiatedAt: now, reason: why, status: "pending",
+      decidedBy: null, decidedAt: null, note: null, previousResponse: null,
+    };
+    return { patch: { handoffs: [...list, h] } };
+  });
+  if (out.error) return out;
+  const h = out.item.handoffs.at(-1);
+  await auditEvent("incident.handoff_requested", user.username, ref(out.item.id), { from: h.from, to: h.to, reason: why });
+  broadcast(out.item, "incident.handoff", [h.to]);
+  return { incident: publicIncident(out.item), handoff: h };
+}
+
+const DECISIONS = { accept: "accepted", reject: "rejected", cancel: "cancelled" };
+
+export async function decideHandoff(id, handoffId, user, decision, note = "") {
+  const status = DECISIONS[decision];
+  if (!status) return { error: "bad_decision" };
+  const why = String(note ?? "").trim().slice(0, 300);
+  if (status === "rejected" && !why) return { error: "reason_required" };
+  const now = new Date().toISOString();
+  const out = await incidents.mutate(Number(id), (i) => {
+    const h = (i.handoffs ?? []).find((x) => x.id === Number(handoffId));
+    if (!h) return { error: "not_found" };
+    const allowed = status === "cancelled"
+      ? (user.role === "station" ? user.stationId === h.from : hasPermission(user, "incidents:dispatch"))
+      : user.role === "station" && user.stationId === h.to;
+    if (!allowed) return { error: "forbidden" };
+    if (h.status !== "pending") return { error: "handoff_closed", detail: `this handoff was already ${h.status}` };
+    if (status === "accepted" && !OPEN.includes(i.status)) return { error: "bad_state", detail: `the incident is ${i.status}` };
+    const decided = {
+      ...h, status, decidedBy: user.username, decidedAt: now, note: why || null,
+      previousResponse: status === "accepted" ? { status: i.status, acknowledgedAt: i.acknowledgedAt, rolledAt: i.rolledAt, arrivedAt: i.arrivedAt } : null,
+    };
+    const patch = { handoffs: i.handoffs.map((x) => (x.id === h.id ? decided : x)) };
+    if (status === "accepted") Object.assign(patch, { stationId: h.to, stationName: h.toName, status: "acknowledged", acknowledgedAt: now, rolledAt: null, arrivedAt: null });
+    return { patch };
+  });
+  if (out.error) return out;
+  const h = out.item.handoffs.find((x) => x.id === Number(handoffId));
+  await auditEvent(`incident.handoff_${status}`, user.username, ref(out.item.id), { from: h.from, to: h.to, note: why || null });
+  broadcast(out.item, "incident.handoff", [h.from, h.to]);
+  return { incident: publicIncident(out.item), handoff: h };
 }
 
 const FLOW = {
@@ -244,9 +323,10 @@ const FLOW = {
 export async function stationAction(id, action, user, note = "") {
   const i = await incidents.get(Number(id));
   if (!i) return { error: "not_found" };
-  if (user.role === "station" && i.stationId !== user.stationId) return { error: "forbidden" };
+  if (!canAccessStation(user, i.stationId)) return { error: "forbidden" };
   const step = FLOW[action];
   if (!step) return { error: "unknown_action" };
+  if (action === "resolved" && pendingHandoff(i)) return { error: "handoff_pending", detail: "accept, reject or cancel the pending handoff first" };
   if (!step.from.includes(i.status)) return { error: "bad_state", detail: `cannot ${action} from ${i.status}` };
   const patch = { status: action };
   for (const key of Object.keys(step.set)) patch[key] = new Date().toISOString();
@@ -261,7 +341,7 @@ export async function stationAction(id, action, user, note = "") {
 export async function addNote(id, user, text) {
   const i = await incidents.get(Number(id));
   if (!i) return { error: "not_found" };
-  if (user.role === "station" && i.stationId !== user.stationId) return { error: "forbidden" };
+  if (!canAccessStation(user, i.stationId)) return { error: "forbidden" };
   const updated = await incidents.update(i.id, { notes: [...i.notes, { at: new Date().toISOString(), by: user.username, text: String(text).slice(0, 500) }] });
   await auditEvent("incident.note", user.username, ref(i.id));
   broadcast(updated);
@@ -290,3 +370,25 @@ export async function latestOpenIncidentBy(from) {
 }
 
 export { parseCoords };
+
+export async function reviewIncidentSeverity(id, user, { decision, severity, reason = "" }) {
+  if (!["approve", "override", "reject"].includes(decision)) return { error: "bad_decision" };
+  const why = String(reason ?? "").trim().slice(0, 300);
+  if (decision !== "approve" && !why) return { error: "reason_required" };
+  if (decision === "override" && !SEVERITIES.includes(severity)) return { error: "bad_status", detail: `severity must be one of ${SEVERITIES.join(", ")}` };
+  const now = new Date().toISOString();
+  const out = await incidents.mutate(Number(id), (i) => {
+    if (i.severityStatus !== "pending_approval") return { error: "bad_state", detail: `severity is ${i.severityStatus ?? "not reviewable"}` };
+    const approved = decision === "approve" ? i.aiProposedSeverity : decision === "override" ? severity : null;
+    const routing = approved ?? i.routingSeverity;
+    return { patch: {
+      approvedSeverity: approved, routingSeverity: routing, severity: routing,
+      severityStatus: decision === "approve" ? "approved" : decision === "override" ? "overridden" : "rejected",
+      severityReview: { decision, aiProposedSeverity: i.aiProposedSeverity, approvedSeverity: approved, previousRoutingSeverity: i.routingSeverity, by: user.username, at: now, reason: why || null },
+    } };
+  });
+  if (out.error) return out;
+  await auditEvent(`incident.severity_${out.item.severityStatus}`, user.username, ref(out.item.id), { aiProposedSeverity: out.item.aiProposedSeverity, approvedSeverity: out.item.approvedSeverity, reason: why || null });
+  broadcast(out.item);
+  return { incident: publicIncident(out.item) };
+}

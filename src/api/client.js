@@ -3,27 +3,51 @@ import { iso } from "../engine/format.js";
 import { POBLACION_STREETS } from "../data/reports.js";
 import { reportVerdict } from "../engine/verdict.js";
 
-async function post(path, body) {
-  const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+export function getStaff() {
+  try { return JSON.parse(localStorage.getItem("ugat-staff") || "null"); } catch { return null; }
+}
+export function setStaff(s) {
+  try { s ? localStorage.setItem("ugat-staff", JSON.stringify(s)) : localStorage.removeItem("ugat-staff"); } catch {}
+}
+const authHeaders = () => {
+  const t = getStaff()?.token;
+  return t ? { authorization: `Bearer ${t}` } : {};
+};
+
+const SESSION_ERRORS = new Set(["sign_in_required", "session_expired"]);
+
+function signedOut(reason) {
+  if (!getStaff()) return;
+  setStaff(null);
+  window.dispatchEvent(new CustomEvent("ugat:signedout", { detail: reason }));
+}
+
+async function call(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method,
+    headers: { ...(body !== undefined ? { "content-type": "application/json" } : {}), ...authHeaders() },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const e = new Error(data.error || "request_failed");
-    e.code = data.error;
-    e.status = res.status;
-    throw e;
+    if (res.status === 401 && SESSION_ERRORS.has(data.error)) signedOut(data.error);
+    throw Object.assign(new Error(data.error || "request_failed"), { code: data.error, status: res.status, detail: data.detail, retryAfterSec: data.retryAfterSec });
   }
   return data;
 }
 
-async function get(path) {
-  const res = await fetch(path);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const e = new Error(data.error || "request_failed");
-    e.code = data.error;
-    throw e;
-  }
-  return data;
+const post = (path, body) => call(path, { method: "POST", body });
+const get = (path) => call(path);
+
+export const DASHBOARD_ROLES = ["admin", "operator", "executive"];
+export const ROLE_LABEL = { admin: "Admin", operator: "Operator", executive: "Executive", dept: "Department staff", station: "Station personnel" };
+const ALIAS = { confirm: "inbox:confirm", resolve: "inbox:resolve", clear: "inbox:clear", escalate: "issues:escalate", ai: "ai:use" };
+export const can = (user, permission) => Boolean(user?.permissions?.includes(ALIAS[permission] ?? permission));
+
+export async function fetchPhoto(id) {
+  const res = await fetch(`/api/photo/${id}`, { headers: authHeaders() });
+  if (!res.ok) throw Object.assign(new Error("photo_failed"), { status: res.status });
+  return URL.createObjectURL(await res.blob());
 }
 
 export const fetchInbox = () => get("/api/inbox");
@@ -31,28 +55,17 @@ export const fetchInbox = () => get("/api/inbox");
 export function inboxToDataset(items) {
   const chronological = items.filter((i) => i.confirmedAt).map((i) => ({ ...i, date: new Date(i.date), resolvedAt: i.resolvedAt ? new Date(i.resolvedAt) : null }))
     .sort((a, b) => a.date - b.date);
-  const reports = chronological.map((i, n) => ({ id: n + 1, date: i.date, text: i.text, resolvedAt: i.resolvedAt, labeledByAI: i.via === "ai" && Boolean(i.c), verdict: reportVerdict(i).level }));
+  const reports = chronological.map((i, n) => ({ id: n + 1, date: i.date, text: i.text, resolvedAt: i.resolvedAt, lat: i.lat ?? i.photo?.gps?.lat ?? null, lng: i.lng ?? i.photo?.gps?.lng ?? null, labeledByAI: i.via === "ai" && Boolean(i.c), verdict: reportVerdict(i).level }));
   const labels = {};
   chronological.forEach((i, n) => { if (i.c) labels[n + 1] = { c: i.c, a: i.a }; });
   return { reports, labels };
 }
 
-export async function clearInbox() {
-  const res = await fetch("/api/inbox", { method: "DELETE" });
-  if (!res.ok) throw new Error("clear_failed");
-  return res.json();
-}
+export const clearInbox = () => call("/api/inbox", { method: "DELETE" });
 
 export const resolveInboxItem = (id) => post(`/api/inbox/${id}/resolve`, {});
 export const confirmInboxItem = (id, confirmed = true) => post(`/api/inbox/${id}/confirm`, { confirmed });
-
-export function getStaff() {
-  try { return JSON.parse(localStorage.getItem("ugat-staff") || "null"); } catch { return null; }
-}
-export function setStaff(s) {
-  try { s ? localStorage.setItem("ugat-staff", JSON.stringify(s)) : localStorage.removeItem("ugat-staff"); } catch {}
-}
-const staffHeaders = () => ({ authorization: `Bearer ${getStaff()?.token ?? ""}` });
+export const correctInboxItem = (id, body) => post(`/api/inbox/${id}/correct`, body);
 
 export async function staffLogin(username, pin) {
   const d = await post("/api/login", { username, pin });
@@ -63,32 +76,10 @@ export async function staffLogout() {
   try { await post("/api/logout", {}); } catch {}
   setStaff(null);
 }
+export const fetchMe = () => get("/api/me");
 
-async function staffPost(path, body) {
-  const res = await fetch(path, {
-    method: "POST",
-    headers: { "content-type": "application/json", ...staffHeaders() },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const e = new Error(data.error || "request_failed");
-    e.code = data.error; e.detail = data.detail;
-    throw e;
-  }
-  return data;
-}
-
-async function staffGet(path) {
-  const res = await fetch(path, { headers: staffHeaders() });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const e = new Error(data.error || "request_failed");
-    e.code = data.error;
-    throw e;
-  }
-  return data;
-}
+const staffPost = post;
+const staffGet = get;
 
 export const fetchIncidents = () => staffGet("/api/incidents");
 export const verifyIncident = (id) => staffPost(`/api/incidents/${id}/verify`, {});
@@ -98,15 +89,28 @@ export const reassignIncident = (id, stationId, reason) => staffPost(`/api/incid
 export const incidentAction = (id, action, note) => staffPost(`/api/incidents/${id}/action`, { action, note });
 export const fetchStations = () => staffGet("/api/stations");
 
-export const createEscalation = (body) => post("/api/escalations", body);
+export const createEscalation = (body) => staffPost("/api/escalations", body);
 export const fetchEscalations = () => staffGet("/api/escalations");
+export const reviewEscalationSeverity = (id, decision, severity, reason) => staffPost(`/api/escalations/${id}/severity`, { decision, severity, reason });
 export const updateEscalation = (id, status, note) => staffPost(`/api/escalations/${id}/status`, { status, note });
 
-export function staffStream(audience, handlers) {
-  const url = `/api/stream?audience=${encodeURIComponent(audience)}&token=${encodeURIComponent(getStaff()?.token ?? "")}`;
-  const es = new EventSource(url);
-  for (const [type, fn] of Object.entries(handlers)) es.addEventListener(type, fn);
-  return es;
+export function staffStream(audience, handlers, { onOpen, onError } = {}) {
+  let es = null, stopped = false, timer = null;
+  const connect = async () => {
+    try {
+      const { ticket } = await post("/api/stream-ticket", { audience });
+      if (stopped) return;
+      es = new EventSource(`/api/stream?ticket=${encodeURIComponent(ticket)}`);
+      for (const [type, fn] of Object.entries(handlers)) es.addEventListener(type, fn);
+      es.onopen = () => onOpen?.();
+      es.onerror = () => { es.close(); onError?.(); if (!stopped) timer = setTimeout(connect, 3000); };
+    } catch (e) {
+      onError?.(e);
+      if (!stopped && !SESSION_ERRORS.has(e.code) && e.code !== "forbidden") timer = setTimeout(connect, 5000);
+    }
+  };
+  connect();
+  return { close() { stopped = true; clearTimeout(timer); es?.close(); } };
 }
 
 export const friendlyError = (e) =>
@@ -120,6 +124,12 @@ export const friendlyError = (e) =>
     ? "Model not found. Open http://localhost:8787/api/health to see the model names available to you, set the model name in .env, and restart."
     : e.code === "model_busy"
     ? "The AI model is busy right now. Wait a minute and try again."
+    : SESSION_ERRORS.has(e.code)
+    ? "Your session ended. Sign in again."
+    : e.code === "forbidden"
+    ? "Your account's role is not allowed to do this."
+    : e.code === "no_credits"
+    ? "OpenRouter says this account has no credits for the chosen model. Set OPENROUTER_MODEL=openrouter/free in .env, or add credits, then restart."
     : e.code === "no_api_key"
     ? "No API key found. Add your key to the .env file (see README) and restart the server."
     : "Could not reach the AI model. Check that the server is running and try again.";
@@ -135,21 +145,17 @@ export async function labelReports(reports) {
 
 const slim = (r) => ({ id: r.id, date: iso(r.date), text: r.text, resolved: r.resolvedAt ? iso(r.resolvedAt) : null });
 
-export async function explainFlag(flag) {
-  const { text } = await post("/api/explain", {
-    problem: CONCEPTS[flag.c], place: flag.a,
-    reports: flag.reports.map(slim),
-  });
-  return text;
-}
+export const unverifiedOf = (r) => (r?.citations?.sentences ?? []).filter((s) => s.status === "unverified");
 
-export async function suggestAction(flag) {
-  const { text } = await post("/api/suggest", {
-    problem: CONCEPTS[flag.c], place: flag.a,
-    reports: flag.reports.map(slim),
-  });
-  return text;
-}
+export const explainFlag = (flag) => post("/api/explain", {
+  problem: CONCEPTS[flag.c], place: flag.a,
+  reports: flag.reports.map(slim),
+});
+
+export const suggestAction = (flag) => post("/api/suggest", {
+  problem: CONCEPTS[flag.c], place: flag.a,
+  reports: flag.reports.map(slim),
+});
 
 const STOP = new Set(["the","and","are","did","does","what","which","who","how","many","come","came","back","happened","area","problem","problems","keep","coming","has","have","most","report","reports","with","for","from","that","this"]);
 const terms = (q) => (q.toLowerCase().match(/[a-z0-9.]+/g) ?? []).filter((w) => w.length > 2 && !STOP.has(w));
@@ -168,7 +174,4 @@ export function buildAskContext(question, items, flagged) {
   return `Total reports: ${items.length}.\nAreas with the most reports: ${top}.\n\nProblems flagged by UGAT as returning after resolution:\n${flaggedText}\n\nReports (id | date | problem | place | text | status):\n${[...items.filter((r) => flaggedIds.has(r.id)), ...related].map(line).join("\n")}`;
 }
 
-export async function askUgat(question, items, flagged) {
-  const { text } = await post("/api/ask", { question, context: buildAskContext(question, items, flagged) });
-  return text;
-}
+export const askUgat = (question, items, flagged) => post("/api/ask", { question, context: buildAskContext(question, items, flagged) });

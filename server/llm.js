@@ -4,6 +4,7 @@ export class OllamaDownError extends Error {}
 export class ModelMissingError extends Error {}
 export class BadKeyError extends Error {}
 export class TimeoutError2 extends Error {}
+export class CreditsError extends Error {}
 
 const OLLAMA_URL = () => process.env.OLLAMA_URL || "http://localhost:11434";
 
@@ -143,25 +144,44 @@ async function callOllama(prompt, maxTokens, image) {
   return text;
 }
 
-async function callOpenRouter(prompt, maxTokens, image) {
+async function callOpenRouter(prompt, maxTokens, image, retried = false, think = false) {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new NoKeyError("OPENROUTER_API_KEY is not set");
+  const model = process.env.OPENROUTER_MODEL || "openrouter/auto";
+  const free = /(:free|^openrouter\/free)$/.test(model);
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL || "openrouter/auto",
+      models: [model, ...(process.env.OPENROUTER_FALLBACKS || "").split(",").map((m) => m.trim()).filter(Boolean)],
       messages: [{ role: "user", content: image ? [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${image}` } }] : prompt }],
       temperature: 0.2,
-      max_tokens: maxTokens,
+      max_tokens: (free ? Math.max(maxTokens, 4000) : maxTokens) + (think ? 2000 : 0),
+      reasoning: think ? { max_tokens: 2000 } : { enabled: false },
     }),
   });
   if (res.status === 401 || res.status === 403) throw new BadKeyError("OpenRouter rejected the API key");
-  if (res.status === 429 || res.status >= 500) throw new BusyError(`OpenRouter is busy (${res.status})`);
+  if (res.status === 429 || res.status >= 500) {
+    const body = (await res.text()).slice(0, 200);
+    console.error(`OpenRouter is busy (${res.status}): ${body}`);
+    throw new BusyError(`OpenRouter is busy (${res.status}): ${body}`);
+  }
+  if (res.status === 402) {
+    const body = await res.text();
+    const afford = Number(body.match(/can only afford (\d+)/)?.[1]);
+    if (!retried && afford >= 150 && afford < maxTokens) return callOpenRouter(prompt, afford - 50, image, true, think);
+    throw new CreditsError(`OpenRouter credits are too low for this request. Add credits or set OPENROUTER_MODEL to a free model. ${body.slice(0, 160)}`);
+  }
+  if (res.status === 404 || res.status === 400) {
+    const body = await res.text();
+    if (!think && /reasoning is mandatory/i.test(body)) return callOpenRouter(prompt, maxTokens, image, retried, true);
+    if (res.status === 404 || /model/i.test(body)) throw new ModelMissingError(`OpenRouter model "${process.env.OPENROUTER_MODEL || "openrouter/auto"}" is not available: ${body.slice(0, 160)}`);
+    throw new Error(`OpenRouter API error ${res.status}: ${body.slice(0, 200)}`);
+  }
   if (!res.ok) throw new Error(`OpenRouter API error ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const data = await res.json();
   const text = (data.choices?.[0]?.message?.content ?? "").trim();
-  if (!text) throw new Error("Empty reply from OpenRouter");
+  if (!text) throw new BusyError(`Empty reply from OpenRouter (${data.model ?? model}, ${data.choices?.[0]?.finish_reason ?? "no finish reason"})`);
   return text;
 }
 

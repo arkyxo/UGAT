@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Search, ArrowLeft, AlertCircle, ShieldCheck, Megaphone, AlertTriangle, Eye, Download, MapPin } from "lucide-react";
-import { createEscalation } from "../api/client.js";
+import { createEscalation, can } from "../api/client.js";
 import { CONCEPTS } from "../engine/lexicon.js";
-import { problemName } from "../engine/detect.js";
+import { problemName, MIN_REPORTS } from "../engine/detect.js";
 import { fmt } from "../engine/format.js";
 import { summaryFor } from "../engine/summary.js";
 import PageHeader from "../components/PageHeader.jsx";
@@ -26,7 +26,8 @@ const NOT_FLAGGED = [
   { kind: "p3", title: "Purok 3 drainage", sub: "One report, fixed in March" },
 ];
 
-export default function Issues({ run, sel, onSelect, demo = true, range }) {
+export default function Issues({ run, sel, onSelect, demo = true, range, user }) {
+  const canEscalate = can(user, "escalate");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [loc, setLoc] = useState("");
@@ -58,7 +59,7 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
       (!q || `${problemName(f.c)} ${f.a}`.toLowerCase().includes(q.toLowerCase())) &&
       (!cat || f.c === cat) &&
       (!loc || f.a === loc) &&
-      (!rev || (rev === "review" ? reviews[f.key] === "review" : reviews[f.key] !== "review")))
+      (!rev || (rev === "review" ? reviews[f.key] === "review" : rev === "needs" ? f.status === "needs_review" && reviews[f.key] !== "review" : reviews[f.key] !== "review")))
     .sort((x, y) =>
       sort === "newest"
         ? y.f.reports[y.f.reports.length - 1].date - x.f.reports[x.f.reports.length - 1].date
@@ -76,9 +77,9 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
             <button className="btn ghost back" onClick={() => onSelect(null)}>
               <ArrowLeft size={16} aria-hidden="true" /> All issues
             </button>
-            <span className={`clsbadge ${underReview ? "info" : "warn"}`}>
+            <span className={`clsbadge ${underReview || flag.status === "needs_review" ? "info" : "warn"}`}>
               <AlertTriangle size={13} aria-hidden="true" />
-              {underReview ? "Under review" : "Recurrence candidate"}
+              {underReview ? "Under review" : flag.status === "needs_review" ? "Needs review" : "Recurrence candidate"}
             </span>
             <div className="actrow">
               <div className="actmeta">
@@ -93,7 +94,7 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
                 onClick={() => setReviews((r) => ({ ...r, [flag.key]: underReview ? "candidate" : "review" }))}>
                 <Eye size={14} aria-hidden="true" /> {underReview ? "Under review" : "Mark under review"}
               </button>
-              <button className="btn sm" disabled={esc[flag.key] === "busy" || esc[flag.key]?.done} title="Escalate this recurring issue to government officials"
+              <button className="btn sm" disabled={!canEscalate || esc[flag.key] === "busy" || esc[flag.key]?.done} title={canEscalate ? "Escalate this recurring issue to government officials" : "Your role cannot escalate issues"}
                 onClick={() => setConfirmEsc(true)}>
                 <Megaphone size={14} aria-hidden="true" />
                 {esc[flag.key] === "busy" ? "Escalating…" : esc[flag.key]?.done ? `Escalated ${esc[flag.key].done.ref}` : "Escalate"}
@@ -112,7 +113,7 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
           )}
           {esc[flag.key]?.err && <p className="errrow">{esc[flag.key].err}</p>}
           <h3>{problemName(flag.c)}: {flag.a}</h3>
-          <div className="panel"><EvidencePanel flag={flag} demo={demo} range={range} onEscalate={() => setConfirmEsc(true)} escState={esc[flag.key]} /></div>
+          <div className="panel"><EvidencePanel flag={flag} demo={demo} range={range} onEscalate={canEscalate ? () => setConfirmEsc(true) : undefined} escState={esc[flag.key]} /></div>
           {confirmEsc && (
             <div className="confirmbg" role="dialog" aria-modal="true" aria-label="Confirm escalation" onClick={(e) => e.target === e.currentTarget && setConfirmEsc(false)}>
               <div className="confirmdlg">
@@ -120,7 +121,7 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
                 <dl className="cfmeta">
                   <div><dt>Issue</dt><dd>{problemName(flag.c)}</dd></div>
                   <div><dt>Location</dt><dd><MapPin size={12} aria-hidden="true" /> {flag.a}</dd></div>
-                  <div><dt>Reason</dt><dd>Problem returned {flag.returns.length} time{flag.returns.length !== 1 ? "s" : ""} after {flag.reports.filter((r) => r.resolvedAt).length} resolution{flag.reports.filter((r) => r.resolvedAt).length !== 1 ? "s" : ""}</dd></div>
+                  <div><dt>Reason</dt><dd>Came back {flag.returns.length} time{flag.returns.length !== 1 ? "s" : ""} after a fix; {flag.reports.filter((r) => r.resolvedAt).length} report{flag.reports.filter((r) => r.resolvedAt).length !== 1 ? "s" : ""} marked resolved</dd></div>
                   <div><dt>Routed to</dt><dd>Responsible department — AI recommends, officials decide</dd></div>
                   <div><dt>Evidence</dt><dd>{flag.reports.length} reports · latest {fmt(flag.reports[flag.reports.length - 1].date)}</dd></div>
                 </dl>
@@ -176,6 +177,7 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
           <option value="">All statuses</option>
           <option value="candidate">Candidates</option>
           <option value="review">Under review</option>
+          <option value="needs">Needs review</option>
         </select>
         <select className="flt" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort issues">
           <option value="returns">Most returns</option>
@@ -195,7 +197,7 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
           <div className="tw cardsm">
             <table>
               <thead>
-                <tr><th>Issue</th><th>Location</th><th>Reports</th><th>Latest report</th><th>Status</th></tr>
+                <tr><th>Issue</th><th>Location</th><th>Reports</th><th>Latest report</th><th>Confidence</th><th>Status</th></tr>
               </thead>
               <tbody>
                 {filtered.map(({ f, index }) => {
@@ -209,7 +211,8 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
                       <td data-label="Location">{f.a}</td>
                       <td data-label="Reports">{f.reports.length}</td>
                       <td data-label="Latest report">{fmt(last.date)}</td>
-                      <td data-label="Status"><StatusBadge tone={underReview ? "review" : "candidate"} /></td>
+                      <td data-label="Confidence"><StatusBadge tone={f.confidence.level === "high" ? "resolved" : f.confidence.level === "medium" ? "candidate" : "open"}>{f.confidence.level}</StatusBadge></td>
+                      <td data-label="Status"><StatusBadge tone={underReview ? "review" : f.status === "needs_review" ? "needs" : "candidate"} /></td>
                     </tr>
                   );
                 })}
@@ -218,6 +221,30 @@ export default function Issues({ run, sel, onSelect, demo = true, range }) {
           </div>
         )}
       </div>
+
+      {(run.watch?.length > 0 || run.unplaced?.length > 0) && (
+        <div className="panel">
+          <h2><ShieldCheck size={15} aria-hidden="true" /> Repeated but not recurring <span className="count">({run.watch?.length ?? 0})</span></h2>
+          <p className="note">These places have {MIN_REPORTS} or more reports of the same problem, but none came after a resolution. They are open complaints, not problems that returned.</p>
+          {run.watch?.length > 0 && (
+            <div className="tw cardsm"><table>
+              <thead><tr><th>Issue</th><th>Location</th><th>Reports</th><th>Open</th><th>Status</th></tr></thead>
+              <tbody>{run.watch.map((w) => (
+                <tr key={w.key}>
+                  <td data-label="Issue">{problemName(w.c)}</td>
+                  <td data-label="Location">{w.a}</td>
+                  <td data-label="Reports">{w.reports.length}</td>
+                  <td data-label="Open">{w.open.length}</td>
+                  <td data-label="Status"><StatusBadge tone="watch" /></td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          )}
+          {run.unplaced?.length > 0 && (
+            <p className="note">{run.unplaced.length} report{run.unplaced.length !== 1 ? "s have" : " has"} no known location or GPS and {run.unplaced.length !== 1 ? "were" : "was"} not grouped with any other report.</p>
+          )}
+        </div>
+      )}
 
       {demo && <div className="panel">
         <h2><ShieldCheck size={15} aria-hidden="true" /> Reviewed but not flagged</h2>

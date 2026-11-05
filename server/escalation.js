@@ -5,10 +5,18 @@ import { publish } from "./events.js";
 import { DEPARTMENTS, userStore } from "./seed.js";
 import { CONCEPTS } from "../src/engine/lexicon.js";
 import { createVerifiedIncident } from "./emergency.js";
+import { canAccessDepartment, maskPhones } from "./permissions.js";
 
 export const escalations = collection("escalations", { nextId: 0, items: [] });
 
-export const ESC_STATUSES = ["notified", "acknowledged", "in_progress", "resolved"];
+export const ESC_STATUSES = ["notified", "acknowledged", "in_progress", "resolved", "reopened"];
+export const ESC_TRANSITIONS = {
+  notified: ["acknowledged", "in_progress", "resolved"],
+  acknowledged: ["in_progress", "resolved"],
+  in_progress: ["resolved"],
+  resolved: ["reopened"],
+  reopened: ["acknowledged", "in_progress", "resolved"],
+};
 export const ESC_SEVERITIES = ["low", "medium", "high", "critical"];
 
 export const CONCEPT_DEPARTMENT = {
@@ -26,7 +34,15 @@ export const CONCEPT_DEPARTMENT = {
 const ESC_INCIDENT_TYPE = { fire: "fire", flood: "flood" };
 
 const ref = (id) => `ESC-${String(id).padStart(4, "0")}`;
-export const publicEscalation = (e) => ({ ...e, ref: ref(e.id), departmentName: DEPARTMENTS[e.department] ?? e.department });
+export const publicEscalation = (e) => ({
+  ...e,
+  ref: ref(e.id),
+  departmentName: DEPARTMENTS[e.department] ?? e.department,
+  sampleReports: (e.sampleReports ?? []).map((r) => ({ ...r, text: maskPhones(r.text) })),
+  resolutions: e.resolutions ?? [],
+  reopenings: e.reopenings ?? [],
+});
+const brief = (e) => ({ id: e.id, ref: ref(e.id), status: e.status, department: e.department });
 
 export function parseEscalation(text) {
   const start = text.indexOf("{");
@@ -74,7 +90,8 @@ async function assessEscalation({ c, a, reports }) {
       resolved: r.resolvedAt ? String(r.resolvedAt).slice(0, 10) : null,
     }));
     const reply = await callModel(escalationPrompt({ problem, place: a, reports: slim, departments }), 400);
-    return { ...parseEscalation(reply), via: "ai" };
+    const parsed = parseEscalation(reply);
+    return { ...fallback, ...Object.fromEntries(Object.entries(parsed).filter(([, v]) => v)), severity: fallback.severity, aiProposedSeverity: parsed.severity, via: "ai" };
   } catch (e) {
     console.error(`Escalation assessment fell back to keywords: ${e.message}`);
     return fallback;
@@ -83,9 +100,10 @@ async function assessEscalation({ c, a, reports }) {
 
 export async function createEscalation({ c, a, reports, createdBy = "analyst" }) {
   const ai = await assessEscalation({ c, a, reports });
-  const department = ai.department ?? CONCEPT_DEPARTMENT[c] ?? "admin";
+  const department = CONCEPT_DEPARTMENT[c] ?? ai.department ?? "admin";
   const roster = await userStore.all();
-  const targets = assigneesFor(ai.severity, department, roster);
+  const routingSeverity = ai.severity;
+  const targets = assigneesFor(routingSeverity, department, roster);
   const esc = await escalations.add({
     c, a,
     problem: CONCEPTS[c] ?? c,
@@ -93,7 +111,12 @@ export async function createEscalation({ c, a, reports, createdBy = "analyst" })
     returns: reports.filter((r, i) => reports.slice(0, i).some((p) => p.resolvedAt && p.resolvedAt < r.date)).length,
     sampleReports: reports.slice(-5).map((r) => ({ id: r.id, text: String(r.text).slice(0, 200) })),
     summary: ai.summary,
-    severity: ai.severity,
+    severity: routingSeverity,
+    aiProposedSeverity: ai.aiProposedSeverity ?? null,
+    approvedSeverity: null,
+    routingSeverity,
+    severityStatus: ai.aiProposedSeverity ? "pending_approval" : "keyword_only",
+    severityReview: null,
     reason: ai.reason,
     department,
     resolution: ai.resolution,
@@ -123,18 +146,14 @@ export async function createEscalation({ c, a, reports, createdBy = "analyst" })
     console.error(`Escalation dispatch to responders failed: ${e.message}`);
   }
 
-  const pub = publicEscalation(esc);
-  publish("operators", "escalation.new", { escalation: pub });
-  publish("all", "escalation.new", { escalation: pub });
-  publish(`dept:${department}`, "escalation.new", { escalation: pub });
-  return pub;
+  publish("operators", "escalation.new", { escalation: brief(esc) });
+  publish("all", "escalation.new", { escalation: brief(esc) });
+  publish(`dept:${department}`, "escalation.new", { escalation: brief(esc) });
+  return publicEscalation(await escalations.get(esc.id));
 }
 
 export async function escalationsFor(user) {
-  const all = (await escalations.all()).map(publicEscalation);
-  if (user?.role === "dept") return all.filter((e) => e.department === user.dept);
-  if (user?.role === "station") return [];
-  return all;
+  return (await escalations.all()).filter((e) => canAccessDepartment(user, e.department)).map(publicEscalation);
 }
 
 export async function getEscalation(id) {
@@ -143,22 +162,61 @@ export async function getEscalation(id) {
 }
 
 export async function updateEscalation(id, user, { status, note = "" }) {
-  const e = await escalations.get(Number(id));
-  if (!e) return { error: "not_found" };
   if (!ESC_STATUSES.includes(status)) return { error: "bad_status" };
-  const allowed = user.role === "admin" || user.role === "executive"
-    || (user.role === "dept" && user.dept === e.department);
-  if (!allowed) return { error: "forbidden" };
-  const order = ESC_STATUSES.indexOf(status), cur = ESC_STATUSES.indexOf(e.status);
-  if (order < cur) return { error: "bad_state", detail: "status cannot move backwards" };
-  const updated = await escalations.update(e.id, {
-    status,
-    updates: [...e.updates, { at: new Date().toISOString(), by: user.username, status, note: String(note).slice(0, 300) }],
+  const text = String(note ?? "").trim().slice(0, 300);
+  if (status === "reopened" && !text) return { error: "reason_required" };
+  const roster = status === "reopened" ? await userStore.all() : [];
+  const now = new Date().toISOString();
+  const out = await escalations.mutate(Number(id), (e) => {
+    if (!canAccessDepartment(user, e.department)) return { error: "forbidden" };
+    if (!(ESC_TRANSITIONS[e.status] ?? []).includes(status)) return { error: "bad_state", detail: `cannot move from ${e.status} to ${status}` };
+    const patch = { status, updates: [...(e.updates ?? []), { at: now, by: user.username, status, note: text }] };
+    if (status === "resolved") {
+      patch.resolutions = [...(e.resolutions ?? []), { round: (e.reopenings?.length ?? 0) + 1, at: now, by: user.username, note: text }];
+    }
+    if (status === "reopened") {
+      const targets = assigneesFor(e.severity, e.department, roster).map((u) => u.username);
+      patch.reopenings = [...(e.reopenings ?? []), { at: now, by: user.username, reason: text, previousResolution: e.resolutions?.at(-1) ?? null, notified: targets }];
+      patch.notified = [...new Set([...(e.notified ?? []), ...targets])];
+    }
+    return { patch };
   });
-  await auditEvent(`escalation.${status}`, user.username, ref(e.id), { note });
-  const pub = publicEscalation(updated);
-  publish("operators", "escalation.update", { escalation: pub });
-  publish("all", "escalation.update", { escalation: pub });
-  publish(`dept:${e.department}`, "escalation.update", { escalation: pub });
-  return { escalation: pub };
+  if (out.error) return out;
+  const e = out.item;
+  await auditEvent(`escalation.${status}`, user.username, ref(e.id), { note: text, from: e.updates.at(-2)?.status ?? null });
+  publish("operators", "escalation.update", { escalation: brief(e) });
+  publish("all", "escalation.update", { escalation: brief(e) });
+  publish(`dept:${e.department}`, "escalation.update", { escalation: brief(e) });
+  return { escalation: publicEscalation(e) };
+}
+
+export const SEVERITY_DECISIONS = ["approve", "override", "reject"];
+
+export async function reviewSeverity(id, user, { decision, severity, reason = "" }) {
+  if (!SEVERITY_DECISIONS.includes(decision)) return { error: "bad_decision" };
+  const why = String(reason ?? "").trim().slice(0, 300);
+  if (decision !== "approve" && !why) return { error: "reason_required" };
+  if (decision === "override" && !ESC_SEVERITIES.includes(severity)) return { error: "bad_status", detail: "severity must be low, medium, high or critical" };
+  const now = new Date().toISOString();
+  const roster = await userStore.all();
+  const out = await escalations.mutate(Number(id), (e) => {
+    if (e.severityStatus !== "pending_approval") return { error: "bad_state", detail: `severity is ${e.severityStatus ?? "not reviewable"}` };
+    const approved = decision === "approve" ? e.aiProposedSeverity : decision === "override" ? severity : null;
+    const routing = approved ?? e.routingSeverity;
+    const targets = assigneesFor(routing, e.department, roster).map((u) => u.username);
+    return { patch: {
+      approvedSeverity: approved,
+      routingSeverity: routing,
+      severity: routing,
+      severityStatus: decision === "approve" ? "approved" : decision === "override" ? "overridden" : "rejected",
+      severityReview: { decision, aiProposedSeverity: e.aiProposedSeverity, approvedSeverity: approved, previousRoutingSeverity: e.routingSeverity, by: user.username, at: now, reason: why || null },
+      notified: [...new Set([...(e.notified ?? []), ...targets])],
+    } };
+  });
+  if (out.error) return out;
+  const e = out.item;
+  await auditEvent(`escalation.severity_${e.severityStatus}`, user.username, ref(e.id), { aiProposedSeverity: e.aiProposedSeverity, approvedSeverity: e.approvedSeverity, routingSeverity: e.routingSeverity, reason: why || null });
+  publish("operators", "escalation.update", { escalation: brief(e) });
+  publish(`dept:${e.department}`, "escalation.update", { escalation: brief(e) });
+  return { escalation: publicEscalation(e) };
 }

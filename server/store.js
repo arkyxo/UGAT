@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "data");
+const DIR = process.env.UGAT_DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), "data");
 const FILE = path.join(DIR, "inbox.json");
 
 async function load() {

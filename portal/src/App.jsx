@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, stream, getUser, setSession, clearSession } from "./api.js";
+import { api, stream, getUser, setSession, clearSession, isSessionError } from "./api.js";
 import { enableAlarm, alarmEnabled, startAlarm, stopAlarm, testAlarm } from "./alarm.js";
-import { Bell, BellRing, Siren, Headset, Clock3, FileCheck2, Lightbulb, TriangleAlert, X, Building2, ShieldCheck, Plus, Activity, ChevronRight, ChevronDown } from "lucide-react";
+import { Bell, BellRing, Siren, Headset, Clock3, FileCheck2, Lightbulb, TriangleAlert, X, ShieldCheck, Plus, Activity, ChevronRight, ChevronDown, LogOut } from "lucide-react";
 import IncidentDetail from "./IncidentDetail.jsx";
 import Escalations from "./Escalations.jsx";
 
@@ -45,15 +45,47 @@ function Card({ i, onOpen }) {
   );
 }
 
-const DEMO_ACCOUNTS = [
-  { u: "bfp-1", label: "BFP Central Fire Station" },
-  { u: "bfp-2", label: "BFP North Sub-Station" },
-  { u: "bfp-3", label: "BFP South Sub-Station" },
-  { u: "operator", label: "Operator desk (all incidents)" },
-  { u: "infra-head", label: "Infrastructure Head (escalations)" },
-  { u: "mayor", label: "City Administrator" },
-];
-const DEMO_PIN = import.meta.env.VITE_DEMO_PIN || "ugat-demo";
+function Login({ notice, onSignedIn }) {
+  const [username, setUsername] = useState("");
+  const [pin, setPin] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setErr("");
+    try {
+      const { token, user } = await api.login(username, pin);
+      setSession(token, user);
+      onSignedIn(user);
+    } catch (e2) {
+      setErr(e2.code === "bad_credentials" ? "Wrong username or PIN."
+        : e2.code === "too_many_attempts" ? `Too many failed attempts. Try again in ${Math.max(1, Math.ceil((e2.retryAfterSec ?? 300) / 60))} min.`
+        : "Could not reach the UGAT server.");
+    }
+    setPin("");
+    setBusy(false);
+  }
+
+  return (
+    <div className="login">
+      <form className="logincard" onSubmit={submit}>
+        <h1>Emergency Response Portal</h1>
+        <p className="loginsub">Sign in with your staff account.</p>
+        {notice && <div className="err" role="status">{notice}</div>}
+        {err && <div className="err" role="alert">{err}</div>}
+        <label className="field"><span>Username</span>
+          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" required />
+        </label>
+        <label className="field"><span>PIN</span>
+          <input type="password" value={pin} onChange={(e) => setPin(e.target.value)} autoComplete="current-password" required />
+        </label>
+        <button className="btn" type="submit" disabled={busy} style={{ width: "100%" }}>{busy ? "Signing in..." : "Sign in"}</button>
+      </form>
+    </div>
+  );
+}
 
 export default function App() {
   const [user, setUser] = useState(getUser());
@@ -67,34 +99,44 @@ export default function App() {
   const [mutedHide, setMutedHide] = useState(false);
   const [showAllDone, setShowAllDone] = useState(false);
   const esRef = useRef(null);
+  const [notice, setNotice] = useState("");
 
-  const signInAs = useCallback(async (username) => {
-    try {
-      const { token, user: u } = await api.login(username, DEMO_PIN);
-      setSession(token, u);
-      setUser(u);
-      setSel(null);
-    } catch {
-      setTimeout(() => signInAs(username), 3000);
-    }
+  const endSession = useCallback((message) => {
+    clearSession();
+    stopAlarm();
+    setUser(null);
+    setSel(null);
+    setData(null);
+    setNotice(message);
   }, []);
 
-  useEffect(() => {
-    if (!user) signInAs(localStorage.getItem("ugat-erp-account") || "bfp-1");
-  }, [user]);
+  async function signOut() {
+    await api.logout();
+    endSession("You signed out.");
+  }
 
   const audience = user?.role === "station" ? `station:${user.stationId}` : user?.role === "dept" ? `dept:${user.dept}` : "operators";
 
   const load = useCallback(async () => {
     try {
-      setData(await api.incidents());
+      setData(user?.permissions?.includes("incidents:view") ? await api.incidents() : { items: [], stations: [] });
       if (user?.role !== "station") setEsc((await api.escalations()).items ?? []);
       setErr("");
     } catch (e) {
-      if (e.code === "sign_in_required") { clearSession(); setUser(null); return; }
+      if (isSessionError(e)) { endSession(e.code === "session_expired" ? "Your session expired. Sign in again." : "Please sign in."); return; }
       setErr("Could not reach the UGAT server.");
     }
-  }, [user?.role]);
+  }, [user?.role, user?.permissions]);
+
+  useEffect(() => {
+    if (!user) return;
+    api.me().then(({ user: u }) => {
+      if (!u) return endSession("Please sign in.");
+      try { localStorage.setItem("ugat-erp-user", JSON.stringify(u)); } catch { }
+      if (JSON.stringify(u.permissions) !== JSON.stringify(user.permissions)) setUser(u);
+      if (u.role === "dept") setTab("escalations");
+    }).catch((e) => { if (isSessionError(e)) endSession("Your session expired. Sign in again."); });
+  }, [user?.username]);
 
   useEffect(() => {
     if (!user) return;
@@ -105,10 +147,12 @@ export default function App() {
       "incident.update": () => load(),
       "escalation.new": () => load(),
       "escalation.update": () => load(),
+      "incident.handoff": () => load(),
+    }, {
+      onOpen: () => { setConn("live"); load(); },
+      onError: (e) => { setConn("down"); if (isSessionError(e)) endSession("Your session expired. Sign in again."); },
     });
     esRef.current = es;
-    es.onopen = () => { setConn("live"); load(); };
-    es.onerror = () => setConn("down");
     return () => { es.close(); stopAlarm(); };
   }, [user?.username]);
 
@@ -132,7 +176,7 @@ export default function App() {
   }, [fresh.length]);
 
   if (!user) {
-    return <div className="login"><div className="logincard"><h1>Emergency Response Portal</h1><p className="loginsub">Connecting to UGAT…</p></div></div>;
+    return <Login notice={notice} onSignedIn={(u) => { setUser(u); setNotice(""); }} />;
   }
 
   const selIncident = sel != null ? items.find((i) => i.id === sel) : null;
@@ -166,19 +210,8 @@ export default function App() {
               <BellRing size={15} aria-hidden="true" />
             </button>
           )}
-          <label className="pickwrap">
-            <Building2 size={15} aria-hidden="true" />
-            <select
-              className="pick"
-              value={user.username}
-              aria-label="Switch station"
-              onChange={(e) => { try { localStorage.setItem("ugat-erp-account", e.target.value); } catch {} signInAs(e.target.value); }}
-            >
-              {DEMO_ACCOUNTS.map((a) => <option key={a.u} value={a.u}>{a.label}</option>)}
-              {!DEMO_ACCOUNTS.some((a) => a.u === user.username) && <option value={user.username}>{user.name}</option>}
-            </select>
-          </label>
           <span className="userchip"><ShieldCheck size={15} aria-hidden="true" />{user.name}</span>
+          <button className="btn ghost sm" onClick={signOut}><LogOut size={15} aria-hidden="true" /> Sign out</button>
         </div>
       </header>
 

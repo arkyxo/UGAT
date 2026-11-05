@@ -1,7 +1,5 @@
-import { createHash } from "crypto";
 import { collection } from "./db.js";
-
-const pinDigest = (p) => createHash("sha256").update(String(p)).digest("hex");
+import { hashPin } from "./pin.js";
 
 export const PLACE_COORDS = {
   "Mabini St. near public market": { lat: 14.601, lng: 120.984 },
@@ -26,7 +24,7 @@ export const DEPARTMENTS = {
 };
 
 export function seedUsers(stations) {
-  const pinHash = pinDigest(process.env.DEMO_PIN || "ugat-demo");
+  const pinHash = hashPin(process.env.DEMO_PIN || "ugat-demo");
   const dept = (id, name, d, rank) => ({ username: id, pinHash, name, role: "dept", dept: d, rank });
   return [
     { username: "admin", pinHash, name: "System Administrator", role: "admin" },

@@ -73,7 +73,7 @@ minimised before import (see `SECURITY.md` §1).
   (git-ignored) and never reach the browser; the Vite apps only see the
   `/api` proxy. `server/data/` (users, incidents, audit, reports) is
   git-ignored.
-- **Rate limiting** on all `/api` paths (60 req/min per client+path).
+- **Rate limiting** on all `/api` paths (60 req/min per client+path), plus 10 citizen reports per minute per address on `POST /api/ingest` and `POST /api/incidents`.
 - **Telegram photos are fetched server-side** so the bot token is never
   exposed; photo URLs are one-time and signature-checked.
 
@@ -81,8 +81,9 @@ minimised before import (see `SECURITY.md` §1).
 
 - One shared `DEMO_PIN` for all staff accounts; a real deployment issues
   individual credentials.
-- Sessions are in-memory — a server restart logs everyone out.
-- SSE tokens travel in `?token=` (EventSource cannot set headers); keep the
-  API behind HTTPS and short TTLs in production.
+- Sessions are stored as SHA-256 token hashes in `server/data/sessions.json`,
+  so they survive a restart. A real deployment moves them to a managed store.
+- Session tokens are accepted only in the `Authorization` header. The SSE
+  stream uses a single-use ticket that expires after 60 seconds.
 - Local JSON-file storage; a real deployment uses a managed database with
   encryption at rest.
