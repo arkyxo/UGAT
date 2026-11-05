@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="Poppins, 'Segoe UI', sans-serif">
+  <rect width="1600" height="900" fill="#F6F1EA"/>
+  <path d="M0 760 C300 720 560 800 860 765 C1150 735 1380 800 1600 770 L1600 900 L0 900 Z" fill="#F0D9C9"/>
+  <path d="M0 815 C260 785 500 845 780 815 C1050 788 1310 842 1600 810 L1600 900 L0 900 Z" fill="#E3AC8F"/>
+  <path d="M0 855 C300 825 580 878 880 848 C1150 823 1390 875 1600 845 L1600 900 L0 900 Z" fill="#B63A2B" opacity=".92"/>
+
+  <text x="80" y="105" font-size="44" font-weight="800" fill="#3A2217">UGAT measured against ground truth</text>
+  <text x="80" y="148" font-size="21" fill="#7C6657">87 synthetic citizen reports · 4 planted recurring problems · decoy busy area + a repair that held</text>
+
+  <rect x="80" y="200" width="860" height="480" rx="20" fill="#FFFEFC" stroke="#E8DDD0"/>
+  <text x="120" y="258" font-size="24" font-weight="700" fill="#3A2217">Reports → signal, not noise</text>
+
+  <rect x="120" y="292" width="740" height="64" rx="10" fill="#E8DDD0"/>
+  <text x="140" y="331" font-size="22" font-weight="700" fill="#3A2217">87 citizen reports</text>
+  <text x="845" y="331" font-size="22" font-weight="800" fill="#7C6657" text-anchor="end">all tickets “green”</text>
+
+  <rect x="120" y="376" width="640" height="64" rx="10" fill="#C79B72" opacity=".45"/>
+  <text x="140" y="415" font-size="22" font-weight="700" fill="#3A2217">75 problem × place groups</text>
+  <text x="845" y="415" font-size="22" font-weight="800" fill="#7C6657" text-anchor="end">AI + keywords cluster</text>
+
+  <rect x="120" y="460" width="300" height="64" rx="10" fill="#B63A2B"/>
+  <text x="140" y="499" font-size="22" font-weight="800" fill="#FFFFFF">4 recurring problems</text>
+  <text x="845" y="499" font-size="22" font-weight="800" fill="#B63A2B" text-anchor="end">returned after “resolved”</text>
+
+  <text x="120" y="572" font-size="20" fill="#7C6657">A flag only fires when a new report arrives</text>
+  <text x="120" y="602" font-size="20" fill="#7C6657">after an earlier one was marked resolved —</text>
+  <text x="120" y="632" font-size="20" fill="#7C6657">so 95% of report volume is safely ignored.</text>
+
+  <rect x="980" y="200" width="540" height="140" rx="20" fill="#FFFEFC" stroke="#E8DDD0"/>
+  <text x="1020" y="248" font-size="18" font-weight="700" fill="#7C6657" letter-spacing="2">PRECISION</text>
+  <text x="1020" y="308" font-size="56" font-weight="800" fill="#4F7F22">100%</text>
+  <text x="1180" y="308" font-size="20" fill="#7C6657">every flag was a real</text>
+  <text x="1180" y="334" font-size="20" fill="#7C6657">recurring problem</text>
+
+  <rect x="980" y="360" width="540" height="140" rx="20" fill="#FFFEFC" stroke="#E8DDD0"/>
+  <text x="1020" y="408" font-size="18" font-weight="700" fill="#7C6657" letter-spacing="2">RECALL</text>
+  <text x="1020" y="468" font-size="56" font-weight="800" fill="#4F7F22">4 / 4</text>
+  <text x="1200" y="468" font-size="20" fill="#7C6657">all planted recurring</text>
+  <text x="1200" y="494" font-size="20" fill="#7C6657">problems caught</text>
+
+  <rect x="980" y="520" width="540" height="140" rx="20" fill="#FFFEFC" stroke="#E8DDD0"/>
+  <text x="1020" y="568" font-size="18" font-weight="700" fill="#7C6657" letter-spacing="2">FALSE ALARMS</text>
+  <text x="1020" y="628" font-size="56" font-weight="800" fill="#4F7F22">0</text>
+  <text x="1100" y="628" font-size="20" fill="#7C6657">71 non-recurring reports</text>
+  <text x="1100" y="654" font-size="20" fill="#7C6657">correctly not flagged</text>
+
+  <rect x="80" y="716" width="1440" height="52" rx="26" fill="#FFFEFC" stroke="#E8DDD0"/>
+  <text x="120" y="749" font-size="19" fill="#7C6657">Same problem, 5 different phrasings grouped as one — English · Filipino · Taglish</text>
+  <text x="1480" y="749" font-size="19" font-weight="700" fill="#B63A2B" text-anchor="end">Verified on the live demo dataset</text>
+</svg>

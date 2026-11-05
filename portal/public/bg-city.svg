@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 460" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B63A2B"/>
+      <stop offset="1" stop-color="#C97A45"/>
+    </linearGradient>
+  </defs>
+  <g fill="#E9DACA">
+    <rect x="0" y="330" width="90" height="130"/>
+    <rect x="105" y="290" width="70" height="170"/>
+    <rect x="190" y="350" width="55" height="110"/>
+    <rect x="260" y="310" width="80" height="150"/>
+    <rect x="355" y="370" width="60" height="90"/>
+    <rect x="560" y="360" width="55" height="100"/>
+    <rect x="630" y="330" width="70" height="130"/>
+    <rect x="715" y="390" width="48" height="70"/>
+    <rect x="880" y="345" width="64" height="115"/>
+    <rect x="960" y="380" width="52" height="80"/>
+    <rect x="1090" y="355" width="70" height="105"/>
+    <path d="M1380 460 L1410 190 L1440 460 Z"/>
+    <rect x="1398" y="160" width="24" height="34"/>
+    <rect x="1407" y="120" width="6" height="44"/>
+    <rect x="1480" y="370" width="60" height="90"/>
+    <rect x="1550" y="335" width="50" height="125"/>
+    <rect x="0" y="440" width="1600" height="20"/>
+  </g>
+  <path fill="#F0D9C9" d="M0 360 C220 330 430 395 700 365 C950 338 1180 395 1600 355 L1600 460 L0 460 Z"/>
+  <path fill="#E3AC8F" d="M0 405 C260 372 500 432 780 402 C1050 375 1310 430 1600 395 L1600 460 L0 460 Z"/>
+  <path fill="url(#wave)" opacity=".95" d="M0 445 C300 410 580 470 880 438 C1150 410 1390 468 1600 432 L1600 460 L0 460 Z"/>
+</svg>

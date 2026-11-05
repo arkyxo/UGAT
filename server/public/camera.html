@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>UGAT camera</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--bg:#F6F1EA;--surf:#FFFEFC;--ink:#3A2217;--mute:#7C6657;--line:#E8DDD0;--acc:#4A2619;--onacc:#fff;--root:#A8703F;--ok:#4F7F22;--err:#B63A2B;color-scheme:light}
+  :root[data-theme="dark"]{--bg:#1E1813;--surf:#28211B;--ink:#F3ECE4;--mute:#AD9C8B;--line:#403429;--acc:#D2A87E;--onacc:#241A11;--root:#C79B72;--ok:#A3CC63;--err:#F0786A;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{display:flex;flex-direction:column;gap:12px;min-height:100%;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+  header h1{margin:0;font:800 16px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+  header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+  .frame{position:relative;flex:1;min-height:300px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+  video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  canvas{display:none}
+  .live{position:absolute;top:10px;left:10px;padding:3px 10px;border:1px solid #fff;border-radius:999px;color:#fff;font-size:12px;font-weight:600;background:rgba(0,0,0,.35)}
+  .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff}
+  .status{min-height:20px;margin:0;color:var(--mute);font-size:13px}
+  .status.err{color:var(--err)} .status.ok{color:var(--ok)}
+  .row{display:flex;gap:10px}
+  button{flex:1;appearance:none;font:600 15px system-ui,sans-serif;padding:13px 16px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);cursor:pointer}
+  button.ghost{background:transparent;color:var(--acc);border-color:var(--line)}
+  button:disabled{opacity:.5}
+  .shutter{flex:0 0 auto;width:72px;height:72px;margin:0 auto;border-radius:50%;padding:0;border:3px solid var(--acc);background:var(--surf)}
+  .shutter::after{content:"";display:block;width:54px;height:54px;margin:auto;border-radius:50%;background:var(--acc)}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>UGAT photo</h1>
+    <p id="report">Checking your report link...</p>
+  </header>
+
+  <div class="frame">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="canvas"></canvas>
+    <span class="live" id="liveTag" hidden>Live camera</span>
+    <div class="msg" id="frameMsg">Starting camera...</div>
+  </div>
+
+  <p class="status" id="status" role="status"></p>
+
+  <button class="shutter" id="shoot" aria-label="Take photo" disabled></button>
+  <div class="row" id="reviewRow" hidden>
+    <button class="ghost" id="retake">Retake</button>
+    <button id="send">Send photo</button>
+  </div>
+  <button class="ghost" id="close" hidden>Back to Telegram</button>
+</main>
+
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  const $ = (id) => document.getElementById(id);
+  const video = $("video"), canvas = $("canvas");
+  const token = new URLSearchParams(location.search).get("t") || "";
+  const MAX_SIDE = 1280;
+  let stream = null, gps = null, photo = null;
+
+  if (tg?.colorScheme === "dark") document.documentElement.dataset.theme = "dark";
+  tg?.ready();
+  tg?.expand();
+
+  const setStatus = (text, tone = "") => { $("status").textContent = text; $("status").className = "status " + tone; };
+  const frameMsg = (text) => { $("frameMsg").hidden = !text; $("frameMsg").textContent = text || ""; };
+  const done = (text, tone) => {
+    stopCamera();
+    frameMsg(text);
+    setStatus("");
+    $("shoot").hidden = true; $("reviewRow").hidden = true; $("close").hidden = false;
+    if (tone === "ok") setTimeout(() => tg?.close(), 1800);
+  };
+  $("close").onclick = () => (tg ? tg.close() : history.back());
+
+  async function api(path, body) {
+    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, initData: tg?.initData || "", ...body }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Something went wrong. Please try again.");
+    return data;
+  }
+
+  function startLocation() {
+    let usedBrowser = false;
+    const save = (lat, lng, accuracy) => { gps = { lat, lng, accuracy }; };
+    const browser = () => {
+      if (usedBrowser || gps) return;
+      usedBrowser = true;
+      navigator.geolocation?.getCurrentPosition(
+        (p) => save(p.coords.latitude, p.coords.longitude, p.coords.accuracy),
+        () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    };
+    const lm = tg?.LocationManager;
+    if (!lm?.init) return browser();
+    setTimeout(browser, 2000);
+    lm.init(() => {
+      if (!lm.isLocationAvailable) return browser();
+      lm.getLocation((loc) => (loc ? save(loc.latitude, loc.longitude, loc.horizontal_accuracy) : browser()));
+    });
+  }
+
+  const waitForGps = (ms) => new Promise((resolve) => {
+    const start = Date.now();
+    const tick = () => (gps || Date.now() - start > ms ? resolve() : setTimeout(tick, 200));
+    tick();
+  });
+
+  async function startCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("This Telegram app cannot open the camera. Update Telegram or try on your phone.");
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+    });
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    canvas.style.display = "none"; video.style.display = "block";
+    $("liveTag").hidden = false;
+    frameMsg("");
+    $("shoot").disabled = false;
+  }
+
+  function stopCamera() {
+    stream?.getTracks().forEach((t) => t.stop());
+    stream = null;
+    $("liveTag").hidden = true;
+  }
+
+  $("shoot").onclick = () => {
+    const w = video.videoWidth, h = video.videoHeight;
+    if (!w || !h) return setStatus("The camera is not ready yet.", "err");
+    const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    photo = canvas.toDataURL("image/jpeg", 0.8);
+    video.pause();
+    canvas.style.display = "block"; video.style.display = "none";
+    $("shoot").hidden = true; $("reviewRow").hidden = false;
+    setStatus(gps ? "Location attached." : "No location yet. Allow location access so staff can confirm the place.");
+  };
+
+  $("retake").onclick = () => {
+    photo = null;
+    canvas.style.display = "none"; video.style.display = "block";
+    video.play().catch(() => {});
+    $("shoot").hidden = false; $("reviewRow").hidden = true;
+    setStatus("");
+  };
+
+  $("send").onclick = async () => {
+    if (!photo) return;
+    $("send").disabled = true; $("retake").disabled = true;
+    setStatus(gps ? "Sending photo..." : "Getting your location...");
+    await waitForGps(1500);
+    setStatus("Sending photo...");
+    try {
+      await api("/api/photo", { image: photo, gps });
+      done("Photo sent. Salamat!", "ok");
+    } catch (e) {
+      setStatus(e.message, "err");
+      $("send").disabled = false; $("retake").disabled = false;
+    }
+  };
+
+  (async () => {
+    if (!tg?.initData) return done("Open this page from the Take photo button in the UGAT Telegram bot.");
+    startLocation();
+    const camera = startCamera().catch((e) => {
+      const denied = e.name === "NotAllowedError" || e.name === "SecurityError";
+      frameMsg(denied ? "Camera access was blocked. Allow camera access for Telegram in your phone settings, then open the button again." : e.message || "Could not start the camera.");
+    });
+    try {
+      const { report } = await api("/api/capture/check", {});
+      $("report").textContent = `${report.what} at ${report.place}`;
+    } catch (e) {
+      await camera;
+      $("report").textContent = "Photo link problem";
+      return done(e.message);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
