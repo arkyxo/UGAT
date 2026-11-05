@@ -52,7 +52,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("unauthenticated requests", () => {
   const routes = [
     ["GET", "/api/inbox"], ["GET", "/api/photo/1"], ["POST", "/api/inbox/1/resolve"], ["POST", "/api/inbox/1/confirm"],
-    ["DELETE", "/api/inbox"], ["GET", "/api/incidents"], ["POST", "/api/incidents/1/verify"], ["POST", "/api/escalations"],
+    ["DELETE", "/api/admin/inbox"], ["GET", "/api/admin/inbox"], ["GET", "/api/incidents"], ["POST", "/api/incidents/1/verify"], ["POST", "/api/escalations"],
     ["GET", "/api/escalations"], ["POST", "/api/escalations/1/status"], ["GET", "/api/stations"], ["POST", "/api/stations/1/active"],
     ["GET", "/api/audit"], ["POST", "/api/label"], ["POST", "/api/ask"], ["POST", "/api/stream-ticket"],
   ];
@@ -77,7 +77,9 @@ describe("role checks", () => {
     ["infra-head", "GET", "/api/inbox"],
     ["mayor", "POST", "/api/inbox/1/resolve"],
     ["mayor", "POST", "/api/inbox/1/confirm"],
-    ["operator", "DELETE", "/api/inbox"],
+    ["operator", "DELETE", "/api/admin/inbox"],
+    ["operator", "GET", "/api/admin/inbox"],
+    ["mayor", "GET", "/api/admin/inbox"],
     ["infra-head", "POST", "/api/escalations"],
     ["bfp-1", "POST", "/api/escalations"],
     ["operator", "GET", "/api/audit"],
@@ -97,7 +99,7 @@ describe("role checks", () => {
     expect((await call("/api/incidents", { token: tokens["bfp-1"] })).status).toBe(200);
   });
   it("lets only the admin clear the inbox, and logs it", async () => {
-    const r = await call("/api/inbox", { method: "DELETE", token: tokens.admin });
+    const r = await call("/api/admin/inbox", { method: "DELETE", token: tokens.admin });
     expect(r.status).toBe(200);
     const e = (await auditKinds()).find((a) => a.kind === "inbox.cleared");
     expect(e).toMatchObject({ actor: "admin", subject: "live inbox" });

@@ -4,6 +4,7 @@ import { enableAlarm, alarmEnabled, startAlarm, stopAlarm, testAlarm } from "./a
 import { Bell, BellRing, Siren, Headset, Clock3, FileCheck2, Lightbulb, TriangleAlert, X, ShieldCheck, Plus, Activity, ChevronRight, ChevronDown, LogOut } from "lucide-react";
 import IncidentDetail from "./IncidentDetail.jsx";
 import Escalations from "./Escalations.jsx";
+import AdminTools from "./AdminTools.jsx";
 
 const TYPES = { fire: "Fire", medical: "Medical", accident: "Accident", flood: "Flash flood", crime: "Crime", other: "Urgent" };
 
@@ -240,10 +241,13 @@ export default function App() {
           <div className="btnrow" role="tablist" style={{ marginTop: 0 }}>
             <button className={`btn sm ${tab === "incidents" ? "" : "ghost"}`} onClick={() => setTab("incidents")}>Incidents</button>
             <button className={`btn sm ${tab === "escalations" ? "" : "ghost"}`} onClick={() => setTab("escalations")}>Escalations{esc.length ? ` (${esc.length})` : ""}</button>
+            {user.permissions?.includes("admin:inbox") && <button className={`btn sm ${tab === "admin" ? "" : "ghost"}`} onClick={() => setTab("admin")}>Administration</button>}
           </div>
         )}
 
-        {tab === "escalations" && user.role !== "station" ? (
+        {tab === "admin" && user.permissions?.includes("admin:inbox") ? (
+          <AdminTools user={user} />
+        ) : tab === "escalations" && user.role !== "station" ? (
           <Escalations items={esc} user={user} onChanged={load} />
         ) : selIncident ? (
           <IncidentDetail

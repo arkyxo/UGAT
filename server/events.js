@@ -9,7 +9,7 @@ export function publish(audience, type, data) {
   const evt = { id: ++seq, audience, type, data, at: now() };
   buffer.push(evt);
   if (buffer.length > MAX_BUFFER) buffer.splice(0, buffer.length - MAX_BUFFER);
-  const targets = [...(clients.get(audience) ?? []), ...(clients.get("all") ?? [])];
+  const targets = new Set([...(clients.get(audience) ?? []), ...(clients.get("all") ?? [])]);
   const frame = `id: ${evt.id}\nevent: ${type}\ndata: ${JSON.stringify(evt)}\n\n`;
   for (const res of targets) {
     try { res.write(frame); } catch { }
@@ -25,11 +25,15 @@ export function subscribe(req, res, audience) {
     "x-accel-buffering": "no",
   });
   res.write(`: connected ${now()}\n\n`);
+  res.write(`event: hello\ndata: ${JSON.stringify({ seq })}\n\n`);
 
-  const lastId = Number(req.headers["last-event-id"] || req.query.lastId || 0);
-  for (const evt of buffer) {
-    if (evt.id > lastId && (evt.audience === audience || evt.audience === "all")) {
-      res.write(`id: ${evt.id}\nevent: ${evt.type}\ndata: ${JSON.stringify(evt)}\n\n`);
+  const raw = req.headers["last-event-id"] ?? req.query.lastId;
+  const lastId = Number(raw);
+  if (raw !== undefined && raw !== "" && Number.isFinite(lastId)) {
+    for (const evt of buffer) {
+      if (evt.id > lastId && (audience === "all" || evt.audience === audience)) {
+        res.write(`id: ${evt.id}\nevent: ${evt.type}\ndata: ${JSON.stringify(evt)}\n\n`);
+      }
     }
   }
 

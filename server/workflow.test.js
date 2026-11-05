@@ -121,7 +121,7 @@ describe("data visibility", () => {
   it("sends only ids and statuses on the live feed", async () => {
     const t = (await post("/api/stream-ticket", "operator", { audience: "operators" })).body.ticket;
     const ctrl = new AbortController();
-    const res = await fetch(`${base}/api/stream?ticket=${t}`, { signal: ctrl.signal });
+    const res = await fetch(`${base}/api/stream?ticket=${t}&lastId=0`, { signal: ctrl.signal });
     const reader = res.body.getReader();
     let text = "";
     const until = Date.now() + 3000;

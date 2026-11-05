@@ -3,13 +3,15 @@ export const ROLES = ["admin", "executive", "operator", "dept", "station"];
 const A = "admin", E = "executive", O = "operator", D = "dept", S = "station";
 
 export const PERMISSIONS = {
-  "dashboard:view": [A, E, O],
-  "inbox:view": [A, E, O],
+  "dashboard:view": [E, O],
+  "inbox:view": [E, O],
+  "admin:inbox": [A],
+  "events:all": [A],
   "inbox:confirm": [A, O],
   "inbox:resolve": [A, O],
   "inbox:clear": [A],
-  "ai:use": [A, E, O],
-  "issues:escalate": [A, E, O],
+  "ai:use": [E, O],
+  "issues:escalate": [E, O],
   "escalations:view": [A, E, O, D],
   "escalations:update": [A, E, D],
   "escalations:severity": [A, E, O],
@@ -34,11 +36,11 @@ export const permissionsFor = (user) => Object.keys(PERMISSIONS).filter((p) => h
 
 export const withPermissions = (user) => (user ? { ...user, permissions: permissionsFor(user) } : null);
 
-export const requirePermission = (permission) => (req, res, next) => {
+export const requirePermission = (permission) => Object.assign((req, res, next) => {
   if (!req.user) return res.status(401).json({ error: req.authError ?? "sign_in_required" });
   if (!hasPermission(req.user, permission)) return res.status(403).json({ error: "forbidden" });
   next();
-};
+}, { guard: `permission:${permission}` });
 
 export const canAccessStation = (user, stationId) => Boolean(user) && (user.role !== S || (stationId != null && user.stationId === Number(stationId)));
 
@@ -46,6 +48,7 @@ export const canAccessDepartment = (user, department) => Boolean(user) && (user.
 
 export function canWatch(user, audience) {
   if (!user) return false;
+  if (audience === "all") return hasPermission(user, "events:all");
   if (user.role === A) return true;
   if (audience === "operators") return [O, E].includes(user.role);
   if (audience.startsWith("station:")) return user.role === O || (user.role === S && audience === `station:${user.stationId}`);

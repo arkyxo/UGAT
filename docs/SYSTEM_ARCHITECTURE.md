@@ -1,169 +1,192 @@
-# System Architecture — Proposed
+# System Architecture (as built)
 
-> This was the pre-implementation logical architecture. The built system keeps
-> the same component separation; for the as-built picture see the README
-> "Project structure" section and `docs/EMERGENCY_RESPONSE.md` (Phase 2 adds a
-> second frontend, staff auth, SSE, incidents/stations/escalations stores).
->
-> **As-built stack:** React 18 + Vite frontends (`src/` analyst app, `portal/`
-> Emergency Response Portal), Express backend (`server/`), JSON-file stores
-> (`server/db.js`, `server/store.js`), Server-Sent Events for live updates,
-> OpenRouter as the active LLM provider (Gemini/Ollama/Anthropic supported via
-> `PROVIDER`), vitest for tests.
+This document describes the code that is running today. It is checked by tests: `server/routes.test.js` fails if a route, its guard or its layer changes, and `src/engine/detect.regression.test.js` fails if detection output changes.
 
-## 1. Architecture goals
+## 1. Stack
 
-- Keep recurrence rules understandable and testable.
-- Separate source data, normalized data, AI-assisted grouping, and final recurrence decisions.
-- Make every flag traceable to report records.
-- Allow the UI to work with stable API contracts.
-- Keep the MVP small enough to build and demonstrate during a hackathon.
-
-## 2. Logical components
-
-| Component | Responsibility | Status |
+| Part | Technology | Location |
 |---|---|---|
-| Web application | Dashboard, issue list, issue detail, assistant UI | PROPOSED |
-| API layer | Validates requests and returns structured results | PROPOSED |
-| Import/validation module | Reads supported report exports and validates fields | PROPOSED |
-| Normalization module | Standardizes dates, statuses, categories, and locations | PROPOSED |
-| Report store | Stores imported report records and metadata | PROPOSED |
-| Similarity/grouping module | Finds candidate related reports | PROPOSED |
-| Recurrence evaluator | Applies explicit return-after-resolution rules | PROPOSED |
-| Explanation service | Produces evidence-grounded summaries | PROPOSED |
-| Assistant/query service | Answers supported questions from stored records | PROPOSED |
-| Audit/logging | Records imports and important user actions | PROPOSED |
+| Public landing page | React 18 + Vite, static, no `/api` calls | `src/landing/`, served at `/` |
+| LGU Dashboard | React 18 + Vite | `src/`, served at `/dashboard` |
+| Emergency Response Portal | React 18 + Vite, separate build | `portal/` |
+| API | Express | `server/` (port 8787) |
+| Camera page (optional) | Express | `server/camera.js` (port 8788, only when Telegram is configured) |
+| Storage | JSON files | `server/data/` via `server/db.js` and `server/store.js` |
+| Live updates | Server-Sent Events | `server/events.js` |
+| AI | Gemini, Ollama, Anthropic or OpenRouter, chosen by `PROVIDER` | `server/llm.js` |
+| Tests | Vitest | `*.test.js` beside the code |
 
-## 3. High-level data flow
+## 2. Three layers
+
+UGAT is organised around one story: reports, then recurring problems, then government action.
+
+| Layer | Question it answers | Server routes | Supporting modules | Dashboard menu |
+|---|---|---|---|---|
+| Citizen Intelligence | What are residents reporting? | `server/citizenRoutes.js` | `intake.js`, `telegram.js`, `camera.js`, `photo.js`, `store.js`, `geo.js` | Live Inbox, Import Data |
+| Problem Intelligence | What problems keep happening? | `server/problemRoutes.js` | `src/engine/detect.js`, `src/engine/lexicon.js`, `aiSafety.js`, `prompts.js` | Recurring Issues |
+| Government Action | What is the government doing about it? | `server/actionRoutes.js` | `emergency.js`, `escalation.js`, `stations.js`, `db.js` (audit) | Emergency Portal link; Escalate button on Recurring Issues |
+
+Recurrence detection runs in the browser (`src/engine/detect.js`) on demo data, imported files and the live inbox. The server does not run detection; the Problem Intelligence routes provide citation-checked AI explanations, suggestions and answers about results the browser already computed.
+
+Shared services stay in `server/index.js` and are used by all three layers:
+
+- JSON body parsing, optional bearer-token sign-in (`optionalAuth`), CORS for local and `PORTAL_ORIGIN` origins, and the general rate limit of 60 requests per minute per address and path. These run once, before any layer router.
+- Health: `GET /api/health`.
+- Sign-in: `POST /api/login` (with login throttling), `POST /api/logout`, `GET /api/me`, `GET /api/permissions`.
+- Live feed: `POST /api/stream-ticket` and `GET /api/stream`.
+
+`server/http.js` holds two helpers shared by the layer routers: `wrap` (turns AI provider errors into consistent HTTP errors) and `limit` (per-route rate limit; the citizen intake limit is 10 per minute). Layer routers add no middleware of their own; each route uses the shared `requirePermission` from `server/permissions.js`.
 
 ```mermaid
 flowchart LR
-    A[Historical report export] --> B[Import and validation]
-    B --> C[Normalization]
-    C --> D[(Report store)]
-    D --> E[Candidate grouping]
-    E --> F[Location and timeline comparison]
-    F --> G[Recurrence evaluator]
-    G --> H[Evidence explanation]
-    H --> I[Dashboard and issue detail]
-    D --> J[Assistant query]
-    H --> J
-    J --> I
-    I --> K[Human LGU review]
+  T[Telegram bot / camera page] --> C
+  P[Public emergency form] --> C
+  subgraph index.js [server/index.js: shared]
+    M[auth, CORS, rate limit]
+    S[sign-in, health]
+    F[live feed SSE]
+  end
+  M --> C[Citizen Intelligence<br/>citizenRoutes.js]
+  M --> PI[Problem Intelligence<br/>problemRoutes.js]
+  M --> G[Government Action<br/>actionRoutes.js]
+  C --> I[(inbox.json)]
+  C --> N[(incidents.json)]
+  G --> N
+  G --> E[(escalations.json)]
+  G --> A[(audit.json)]
+  C -- publish --> F
+  G -- publish --> F
+  D[Dashboard] --> C
+  D --> PI
+  D -- Escalate --> G
+  O[Portal] --> G
+  O --> C
 ```
 
-## 4. Recurrence decision model
+## 3. Routes by layer
 
-A recurrence candidate should satisfy all applicable conditions:
+The guard is the permission checked by `requirePermission`. "citizen limit" is the public intake rate limit with no sign-in.
 
-1. Reports are sufficiently related in issue meaning.
-2. Their locations are compatible under the agreed location policy.
-3. At least one earlier related report has a reliable resolved timestamp.
-4. A later related report was submitted after that resolved timestamp.
-5. The supporting records are available for review.
+### Shared (`server/index.js`)
 
-Semantic similarity is a candidate-generation signal. It is not sufficient evidence on its own.
-
-### Conceptual pseudocode
-
-```text
-for each candidate_issue_group:
-    order reports by submitted_at
-
-    for each earlier_report:
-        if earlier_report.status == RESOLVED
-           and earlier_report.resolved_at is known:
-            later_reports = reports where
-                submitted_at > earlier_report.resolved_at
-
-            if a later related report exists
-               and location evidence is compatible:
-                mark group as RECURRENCE_CANDIDATE
-                attach the supporting report IDs and timestamps
-                stop or continue according to the documented grouping policy
-```
-
-This is illustrative logic, not production code. The team must define how reopened tickets, multiple resolutions, missing timestamps, status corrections, and overlapping issue groups are handled.
-
-## 5. Suggested API contracts
-
-Exact routes and framework are TBD. The following shapes are proposed contracts to align frontend and backend work.
-
-### List recurring issues
-
-```json
-{
-  "items": [
-    {
-      "issue_group_id": "issue-001",
-      "category": "Flooding",
-      "location_label": "Mabini St. near public market",
-      "report_count": 5,
-      "latest_reported_at": "2026-10-21T09:30:00Z",
-      "status": "RECURRENCE_CANDIDATE",
-      "evidence_report_ids": ["R-001", "R-002", "R-003", "R-004", "R-005"]
-    }
-  ],
-  "total": 1
-}
-```
-
-### Issue detail
-
-```json
-{
-  "issue_group_id": "issue-001",
-  "summary": "Related flooding reports were recorded in the same area.",
-  "recurrence": {
-    "is_candidate": true,
-    "reason_code": "REPORT_AFTER_RESOLUTION",
-    "prior_resolved_at": "2026-10-18T15:00:00Z",
-    "later_reported_at": "2026-10-21T09:30:00Z"
-  },
-  "evidence_report_ids": ["R-001", "R-002", "R-003", "R-004", "R-005"],
-  "limitations": []
-}
-```
-
-These are illustrative schemas only. Dates, counts, and IDs above are example values and must not be represented as real LGU data.
-
-## 6. Data contract proposal
-
-| Field | Required for recurrence? | Notes |
+| Method | Path | Guard |
 |---|---|---|
-| report_id | Yes | Stable source identifier |
-| description | Strongly recommended | Preserve original text |
-| submitted_at | Yes | Needed for ordering |
-| status | Yes | Normalize to documented values |
-| resolved_at | Yes for return-after-resolution proof | Missing value prevents a confident recurrence conclusion |
-| location | Strongly recommended | Preserve raw and normalized values |
-| category | Optional | May help grouping but should not be sole evidence |
-| source_system | Recommended | Traceability |
-| imported_at | Recommended | Audit and import history |
+| GET | `/api/health` | public |
+| POST | `/api/login` | public, throttled |
+| POST | `/api/logout` | public |
+| GET | `/api/me` | public |
+| GET | `/api/permissions` | public |
+| POST | `/api/stream-ticket` | signed in, then audience check |
+| GET | `/api/stream` | one-time ticket |
 
-Keep raw source values alongside normalized values. Never overwrite original descriptions or timestamps during normalization.
+### Citizen Intelligence (`server/citizenRoutes.js`)
 
-## 7. Technology decisions
+| Method | Path | Guard |
+|---|---|---|
+| POST | `/api/ingest` | citizen limit |
+| POST | `/api/incidents` | citizen limit |
+| GET | `/api/inbox` | `inbox:view` |
+| GET | `/api/photo/:id` | `inbox:view` |
+| POST | `/api/inbox/:id/correct` | `reports:correct` |
+| POST | `/api/inbox/:id/confirm` | `inbox:confirm` |
+| POST | `/api/inbox/:id/resolve` | `inbox:resolve` |
+| GET | `/api/admin/inbox` | `admin:inbox` |
+| DELETE | `/api/admin/inbox` | `inbox:clear` |
+| POST | `/api/label` | `ai:use` |
 
-The following are intentionally TBD:
+### Problem Intelligence (`server/problemRoutes.js`)
 
-- Frontend framework and component library.
-- Backend framework and API style.
-- Database and hosting.
-- File storage.
-- Authentication provider.
-- Embedding or language-model provider.
-- Logging and monitoring.
+| Method | Path | Guard |
+|---|---|---|
+| POST | `/api/explain` | `ai:use` |
+| POST | `/api/suggest` | `ai:use` |
+| POST | `/api/ask` | `ai:use` |
 
-Before selecting an AI provider, verify official current documentation for free-tier availability, quotas, model access, regional restrictions, data retention, and whether a free trial is being confused with an ongoing free tier. Record the decision in an ADR.
+### Government Action (`server/actionRoutes.js`)
 
-## 8. Architecture risks
+| Method | Path | Guard |
+|---|---|---|
+| GET | `/api/incidents` | `incidents:view` |
+| GET | `/api/incidents/:id` | `incidents:view` |
+| GET | `/api/incidents/:id/photo` | `incidents:view` |
+| GET | `/api/incidents/:id/contact` | `data:contact` |
+| POST | `/api/incidents/:id/verify` | `incidents:verify` |
+| POST | `/api/incidents/:id/reject` | `incidents:verify` |
+| POST | `/api/incidents/:id/dispatch` | `incidents:dispatch` |
+| POST | `/api/incidents/:id/handoffs` | `incidents:handoff` |
+| POST | `/api/incidents/:id/reassign` | `incidents:handoff` |
+| POST | `/api/incidents/:id/handoffs/:hid/:decision` | `incidents:handoff` |
+| POST | `/api/incidents/:id/severity` | `escalations:severity` |
+| POST | `/api/incidents/:id/action` | `incidents:respond` |
+| POST | `/api/incidents/:id/notes` | `incidents:respond` |
+| GET | `/api/stations` | `stations:view` |
+| POST | `/api/stations/:id/active` | `stations:manage` |
+| POST | `/api/escalations` | `issues:escalate` |
+| GET | `/api/escalations` | `escalations:view` |
+| GET | `/api/escalations/:id` | `escalations:view` |
+| POST | `/api/escalations/:id/status` | `escalations:update` |
+| POST | `/api/escalations/:id/severity` | `escalations:severity` |
+| GET | `/api/audit` | `audit:view` |
 
-- Poor or missing resolution timestamps can make recurrence unprovable.
-- Inconsistent location text can create false groupings.
-- Semantic grouping can merge unrelated issues.
-- Small datasets may make AI enrichment unnecessary.
-- External model calls can add latency, cost, and privacy exposure.
-- A generated explanation can sound confident even when the evidence is weak.
+Ownership checks inside the handlers and domain modules narrow these further: station accounts see and act only on incidents assigned to their station, and department accounts see and update only their department's escalations.
 
-Mitigations: deterministic recurrence rules, evidence IDs, confidence/uncertainty handling, human review, synthetic test cases, and explicit provider/data policies.
+## 4. Roles and permissions
+
+The matrix in `server/permissions.js` is the single source of truth. Sign-in returns the user's permission list, and both frontends show or hide controls from that list; the server enforces it on every route.
+
+| Permission | Admin | Executive | Operator | Department | Station |
+|---|---|---|---|---|---|
+| `dashboard:view`, `inbox:view` | | yes | yes | | |
+| `admin:inbox`, `events:all`, `inbox:clear` | yes | | | | |
+| `inbox:confirm`, `inbox:resolve`, `reports:correct` | yes | | yes | | |
+| `ai:use`, `issues:escalate` | | yes | yes | | |
+| `escalations:view` | yes | yes | yes | yes | |
+| `escalations:update` | yes | yes | | yes | |
+| `escalations:severity` | yes | yes | yes | | |
+| `incidents:view`, `incidents:respond`, `incidents:handoff`, `stations:view` | yes | yes | yes | | yes |
+| `incidents:verify`, `incidents:dispatch` | yes | yes | yes | | |
+| `stations:manage` | yes | | yes | | |
+| `audit:view` | yes | yes | | | |
+| `data:evidence` | yes | yes | yes | yes | yes |
+| `data:identity`, `data:contact` | yes | | yes | | |
+| `data:gps_exact` | yes | | yes | | yes |
+
+- Admin is portal-only: the dashboard refuses admin sign-in, and admin uses the portal's Administration tab for inbox management, corrections, Clear all and the all-events feed.
+- Without `data:identity` the reporter is hidden; without `data:contact` phone numbers are masked; without `data:gps_exact` coordinates are rounded.
+- Sessions: salted scrypt PIN hashes, hashed session tokens in `server/data`, 12-hour absolute and 2-hour idle expiry, header-only bearer tokens, and 60-second one-time stream tickets.
+
+## 5. Live feed
+
+- Audiences: `operators`, `station:<id>`, `dept:<department>` and `all`. `canWatch` decides who may open each; `all` needs `events:all` and opening it is audited as `stream.all_opened`.
+- Publishing happens once per action, in the domain module or route that changed the record (`emergency.js`, `escalation.js`, and the inbox and station routes). `publish` sends each event to its audience plus `all` as one set of connections, so a connection receives each event once.
+- Events carry only ids and statuses, not report text or contact details.
+- A new connection receives a `hello` frame with the current sequence number and no history. On reconnect the client sends `lastId`; the server replays only later events from that connection's own audience (the `all` audience replays everything). The buffer keeps the last 500 events.
+- The portal uses the feed. The dashboard refreshes by polling every 5 seconds.
+
+## 6. Recurrence detection
+
+`src/engine/detect.js` is deterministic:
+
+1. Each report gets a problem type and place, from AI labels when supplied, otherwise from keywords. Reports with no known place are kept apart as unplaced, never grouped together.
+2. Reports are grouped by type and place. Place names are normalised and compared by exact, spelling-tolerant and partial matches. When both reports have GPS: within 50 m they match, and a match with different place names is recorded as a weaker match; from 50 m to 150 m they match only when the names also match; beyond 150 m they never match.
+3. A group is flagged only when it has at least 3 reports and a report arrived after an earlier report in the group was marked resolved. Groups that never had a resolution are not flagged.
+4. Each result lists its evidence, a confidence level and a status of `candidate`, `needs_review` or `watch`. "Marked resolved" and "came back after a fix" are shown separately.
+
+## 7. AI safety
+
+- AI is optional. Labelling, explanations, suggestions, Ask UGAT and severity proposals use the configured provider; without it UGAT falls back to keywords and fixed text.
+- Citizen text goes inside a fenced REPORT_DATA block after security rules telling the model to ignore instructions in it. `aiSafety.js` flags injection attempts and cleans place names.
+- Every AI answer is checked against the report ids sent to the model. Sentences citing unknown ids, giving unsupported causes, or (for Explain and Suggest) citing nothing are marked Unverified. AI text is labelled `ai_suggestion` in the UI.
+- AI output never triggers an action. Severity is stored as `aiProposedSeverity`; routing uses the keyword rule (`routingSeverity`) until an operator, executive or admin approves, overrides or rejects it, with a reason for override and reject.
+- Manual corrections of category and place keep the original values and record who, when, from, to and why, with an audit entry.
+
+## 8. Audit
+
+`server/db.js` writes audit entries for failed and blocked sign-ins (`login.failed`, `login.blocked`), report corrections, inbox confirm, unconfirm and resolve, Clear all (`inbox.cleared`), opening the all-events feed (`stream.all_opened`), incident creation, verification, dispatch, handoff requests and decisions, station actions and notes, contact reveals (`contact.viewed`), incident and escalation severity reviews, station on/off, escalation creation and every escalation status change. `GET /api/audit` is available to Admin and Executive.
+
+## 9. Known limits
+
+- JSON-file storage on one server process; not built for multiple server instances.
+- The live-feed buffer is in memory and is lost when the server restarts.
+- Detection runs in the browser, so results are per viewer and are not stored on the server.
+- Injection detection is pattern-based and the citation check is sentence-based.

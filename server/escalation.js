@@ -147,7 +147,6 @@ export async function createEscalation({ c, a, reports, createdBy = "analyst" })
   }
 
   publish("operators", "escalation.new", { escalation: brief(esc) });
-  publish("all", "escalation.new", { escalation: brief(esc) });
   publish(`dept:${department}`, "escalation.new", { escalation: brief(esc) });
   return publicEscalation(await escalations.get(esc.id));
 }
@@ -185,7 +184,6 @@ export async function updateEscalation(id, user, { status, note = "" }) {
   const e = out.item;
   await auditEvent(`escalation.${status}`, user.username, ref(e.id), { note: text, from: e.updates.at(-2)?.status ?? null });
   publish("operators", "escalation.update", { escalation: brief(e) });
-  publish("all", "escalation.update", { escalation: brief(e) });
   publish(`dept:${e.department}`, "escalation.update", { escalation: brief(e) });
   return { escalation: publicEscalation(e) };
 }

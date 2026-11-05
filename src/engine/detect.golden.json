@@ -1,0 +1,3652 @@
+{
+ "demo": {
+  "items": [
+   [
+    1,
+    "flood",
+    "Mabini St. near public market",
+    "2026-01-08",
+    "2026-01-12"
+   ],
+   [
+    2,
+    "flood",
+    "Mabini St. near public market",
+    "2026-03-14",
+    "2026-03-18"
+   ],
+   [
+    3,
+    "flood",
+    "Mabini St. near public market",
+    "2026-06-05",
+    "2026-06-09"
+   ],
+   [
+    4,
+    "flood",
+    "Mabini St. near public market",
+    "2026-09-12",
+    "2026-09-16"
+   ],
+   [
+    5,
+    "flood",
+    "Mabini St. near public market",
+    "2026-10-21",
+    null
+   ],
+   [
+    6,
+    "light",
+    "Rizal Ave. near covered court",
+    "2026-02-03",
+    "2026-02-06"
+   ],
+   [
+    7,
+    "light",
+    "Rizal Ave. near covered court",
+    "2026-04-18",
+    "2026-04-21"
+   ],
+   [
+    8,
+    "light",
+    "Rizal Ave. near covered court",
+    "2026-07-09",
+    "2026-07-12"
+   ],
+   [
+    9,
+    "light",
+    "Rizal Ave. near covered court",
+    "2026-10-15",
+    null
+   ],
+   [
+    10,
+    "pothole",
+    "Quezon Blvd. at Del Pilar",
+    "2026-01-22",
+    "2026-01-27"
+   ],
+   [
+    11,
+    "pothole",
+    "Quezon Blvd. at Del Pilar",
+    "2026-04-02",
+    "2026-04-07"
+   ],
+   [
+    12,
+    "pothole",
+    "Quezon Blvd. at Del Pilar",
+    "2026-07-20",
+    "2026-07-25"
+   ],
+   [
+    13,
+    "pothole",
+    "Quezon Blvd. at Del Pilar",
+    "2026-10-08",
+    null
+   ],
+   [
+    14,
+    "garbage",
+    "Purok 5 by barangay hall",
+    "2026-03-10",
+    "2026-03-13"
+   ],
+   [
+    15,
+    "garbage",
+    "Purok 5 by barangay hall",
+    "2026-06-28",
+    "2026-07-01"
+   ],
+   [
+    16,
+    "garbage",
+    "Purok 5 by barangay hall",
+    "2026-10-01",
+    null
+   ],
+   [
+    17,
+    "drain",
+    "Purok 3 drainage",
+    "2026-03-05",
+    "2026-03-09"
+   ],
+   [
+    18,
+    "flood",
+    "Aguinaldo St.",
+    "2026-01-01",
+    "2026-01-04"
+   ],
+   [
+    19,
+    "light",
+    "Aguinaldo St.",
+    "2026-02-04",
+    "2026-02-07"
+   ],
+   [
+    20,
+    "pothole",
+    "Aguinaldo St.",
+    "2026-03-07",
+    "2026-03-10"
+   ],
+   [
+    21,
+    "garbage",
+    "Aguinaldo St.",
+    "2026-04-10",
+    "2026-04-13"
+   ],
+   [
+    22,
+    "drain",
+    "Aguinaldo St.",
+    "2026-05-13",
+    "2026-05-16"
+   ],
+   [
+    23,
+    "noise",
+    "Aguinaldo St.",
+    "2026-06-16",
+    "2026-06-19"
+   ],
+   [
+    24,
+    "dogs",
+    "Aguinaldo St.",
+    "2026-07-19",
+    "2026-07-22"
+   ],
+   [
+    25,
+    "sign",
+    "Aguinaldo St.",
+    "2026-08-22",
+    "2026-08-25"
+   ],
+   [
+    26,
+    "flood",
+    "Bonifacio St.",
+    "2026-09-25",
+    "2026-09-28"
+   ],
+   [
+    27,
+    "light",
+    "Bonifacio St.",
+    "2026-10-01",
+    "2026-10-04"
+   ],
+   [
+    28,
+    "pothole",
+    "Bonifacio St.",
+    "2026-01-04",
+    "2026-01-07"
+   ],
+   [
+    29,
+    "garbage",
+    "Bonifacio St.",
+    "2026-02-07",
+    "2026-02-10"
+   ],
+   [
+    30,
+    "drain",
+    "Bonifacio St.",
+    "2026-03-10",
+    "2026-03-13"
+   ],
+   [
+    31,
+    "noise",
+    "Bonifacio St.",
+    "2026-04-13",
+    "2026-04-16"
+   ],
+   [
+    32,
+    "dogs",
+    "Bonifacio St.",
+    "2026-05-16",
+    "2026-05-19"
+   ],
+   [
+    33,
+    "sign",
+    "Bonifacio St.",
+    "2026-06-19",
+    "2026-06-22"
+   ],
+   [
+    34,
+    "flood",
+    "Luna St.",
+    "2026-07-22",
+    "2026-07-25"
+   ],
+   [
+    35,
+    "light",
+    "Luna St.",
+    "2026-08-25",
+    "2026-08-28"
+   ],
+   [
+    36,
+    "pothole",
+    "Luna St.",
+    "2026-09-01",
+    "2026-09-04"
+   ],
+   [
+    37,
+    "garbage",
+    "Luna St.",
+    "2026-10-04",
+    "2026-10-07"
+   ],
+   [
+    38,
+    "drain",
+    "Luna St.",
+    "2026-01-07",
+    "2026-01-10"
+   ],
+   [
+    39,
+    "noise",
+    "Luna St.",
+    "2026-02-10",
+    "2026-02-13"
+   ],
+   [
+    40,
+    "dogs",
+    "Luna St.",
+    "2026-03-13",
+    "2026-03-16"
+   ],
+   [
+    41,
+    "sign",
+    "Luna St.",
+    "2026-04-16",
+    "2026-04-19"
+   ],
+   [
+    42,
+    "flood",
+    "Burgos St.",
+    "2026-05-19",
+    "2026-05-22"
+   ],
+   [
+    43,
+    "light",
+    "Burgos St.",
+    "2026-06-22",
+    "2026-06-25"
+   ],
+   [
+    44,
+    "pothole",
+    "Burgos St.",
+    "2026-07-25",
+    "2026-07-28"
+   ],
+   [
+    45,
+    "garbage",
+    "Burgos St.",
+    "2026-08-01",
+    "2026-08-04"
+   ],
+   [
+    46,
+    "drain",
+    "Burgos St.",
+    "2026-09-04",
+    "2026-09-07"
+   ],
+   [
+    47,
+    "noise",
+    "Burgos St.",
+    "2026-10-07",
+    "2026-10-10"
+   ],
+   [
+    48,
+    "dogs",
+    "Burgos St.",
+    "2026-01-10",
+    "2026-01-13"
+   ],
+   [
+    49,
+    "sign",
+    "Burgos St.",
+    "2026-02-13",
+    "2026-02-16"
+   ],
+   [
+    50,
+    "flood",
+    "Jacinto St.",
+    "2026-03-16",
+    "2026-03-19"
+   ],
+   [
+    51,
+    "light",
+    "Jacinto St.",
+    "2026-04-19",
+    "2026-04-22"
+   ],
+   [
+    52,
+    "pothole",
+    "Jacinto St.",
+    "2026-05-22",
+    "2026-05-25"
+   ],
+   [
+    53,
+    "garbage",
+    "Jacinto St.",
+    "2026-06-25",
+    "2026-06-28"
+   ],
+   [
+    54,
+    "drain",
+    "Jacinto St.",
+    "2026-07-01",
+    "2026-07-04"
+   ],
+   [
+    55,
+    "noise",
+    "Jacinto St.",
+    "2026-08-04",
+    "2026-08-07"
+   ],
+   [
+    56,
+    "dogs",
+    "Jacinto St.",
+    "2026-09-07",
+    "2026-09-10"
+   ],
+   [
+    57,
+    "sign",
+    "Jacinto St.",
+    "2026-10-10",
+    "2026-10-13"
+   ],
+   [
+    58,
+    "flood",
+    "Sitio 1",
+    "2026-01-02",
+    "2026-01-06"
+   ],
+   [
+    59,
+    "light",
+    "Sitio 2",
+    "2026-02-07",
+    "2026-02-11"
+   ],
+   [
+    60,
+    "pothole",
+    "Sitio 3",
+    "2026-03-12",
+    "2026-03-16"
+   ],
+   [
+    61,
+    "garbage",
+    "Sitio 4",
+    "2026-04-17",
+    "2026-04-21"
+   ],
+   [
+    62,
+    "drain",
+    "Sitio 5",
+    "2026-05-22",
+    "2026-05-26"
+   ],
+   [
+    63,
+    "noise",
+    "Sitio 6",
+    "2026-06-27",
+    "2026-07-01"
+   ],
+   [
+    64,
+    "dogs",
+    "Sitio 7",
+    "2026-07-06",
+    "2026-07-10"
+   ],
+   [
+    65,
+    "sign",
+    "Sitio 8",
+    "2026-08-11",
+    "2026-08-15"
+   ],
+   [
+    66,
+    "flood",
+    "Sitio 9",
+    "2026-09-16",
+    "2026-09-20"
+   ],
+   [
+    67,
+    "light",
+    "Sitio 10",
+    "2026-10-21",
+    "2026-10-25"
+   ],
+   [
+    68,
+    "pothole",
+    "Sitio 11",
+    "2026-01-26",
+    "2026-01-30"
+   ],
+   [
+    69,
+    "garbage",
+    "Sitio 12",
+    "2026-02-05",
+    "2026-02-09"
+   ],
+   [
+    70,
+    "drain",
+    "Sitio 13",
+    "2026-03-10",
+    "2026-03-14"
+   ],
+   [
+    71,
+    "noise",
+    "Sitio 14",
+    "2026-04-15",
+    "2026-04-19"
+   ],
+   [
+    72,
+    "dogs",
+    "Sitio 15",
+    "2026-05-20",
+    "2026-05-24"
+   ],
+   [
+    73,
+    "sign",
+    "Sitio 16",
+    "2026-06-25",
+    "2026-06-29"
+   ],
+   [
+    74,
+    "flood",
+    "Sitio 17",
+    "2026-07-04",
+    "2026-07-08"
+   ],
+   [
+    75,
+    "light",
+    "Sitio 18",
+    "2026-08-09",
+    "2026-08-13"
+   ],
+   [
+    76,
+    "pothole",
+    "Sitio 19",
+    "2026-09-14",
+    "2026-09-18"
+   ],
+   [
+    77,
+    "garbage",
+    "Sitio 20",
+    "2026-10-19",
+    "2026-10-23"
+   ],
+   [
+    78,
+    "drain",
+    "Sitio 21",
+    "2026-01-24",
+    "2026-01-28"
+   ],
+   [
+    79,
+    "noise",
+    "Sitio 22",
+    "2026-02-03",
+    "2026-02-07"
+   ],
+   [
+    80,
+    "dogs",
+    "Sitio 23",
+    "2026-03-08",
+    "2026-03-12"
+   ],
+   [
+    81,
+    "sign",
+    "Sitio 24",
+    "2026-04-13",
+    "2026-04-17"
+   ],
+   [
+    82,
+    "flood",
+    "Sitio 25",
+    "2026-05-18",
+    "2026-05-22"
+   ],
+   [
+    83,
+    "light",
+    "Sitio 26",
+    "2026-06-23",
+    "2026-06-27"
+   ],
+   [
+    84,
+    "pothole",
+    "Sitio 27",
+    "2026-07-02",
+    "2026-07-06"
+   ],
+   [
+    85,
+    "garbage",
+    "Sitio 28",
+    "2026-08-07",
+    "2026-08-11"
+   ],
+   [
+    86,
+    "drain",
+    "Sitio 29",
+    "2026-09-12",
+    "2026-09-16"
+   ],
+   [
+    87,
+    "noise",
+    "Sitio 30",
+    "2026-10-17",
+    "2026-10-21"
+   ]
+  ],
+  "groups": [
+   [
+    "flood|Aguinaldo St.",
+    [
+     18
+    ]
+   ],
+   [
+    "flood|Sitio 1",
+    [
+     58
+    ]
+   ],
+   [
+    "pothole|Bonifacio St.",
+    [
+     28
+    ]
+   ],
+   [
+    "drain|Luna St.",
+    [
+     38
+    ]
+   ],
+   [
+    "flood|Mabini St. near public market",
+    [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   ],
+   [
+    "dogs|Burgos St.",
+    [
+     48
+    ]
+   ],
+   [
+    "pothole|Quezon Blvd. at Del Pilar",
+    [
+     10,
+     11,
+     12,
+     13
+    ]
+   ],
+   [
+    "drain|Sitio 21",
+    [
+     78
+    ]
+   ],
+   [
+    "pothole|Sitio 11",
+    [
+     68
+    ]
+   ],
+   [
+    "light|Rizal Ave. near covered court",
+    [
+     6,
+     7,
+     8,
+     9
+    ]
+   ],
+   [
+    "noise|Sitio 22",
+    [
+     79
+    ]
+   ],
+   [
+    "light|Aguinaldo St.",
+    [
+     19
+    ]
+   ],
+   [
+    "garbage|Sitio 12",
+    [
+     69
+    ]
+   ],
+   [
+    "garbage|Bonifacio St.",
+    [
+     29
+    ]
+   ],
+   [
+    "light|Sitio 2",
+    [
+     59
+    ]
+   ],
+   [
+    "noise|Luna St.",
+    [
+     39
+    ]
+   ],
+   [
+    "sign|Burgos St.",
+    [
+     49
+    ]
+   ],
+   [
+    "drain|Purok 3 drainage",
+    [
+     17
+    ]
+   ],
+   [
+    "pothole|Aguinaldo St.",
+    [
+     20
+    ]
+   ],
+   [
+    "dogs|Sitio 23",
+    [
+     80
+    ]
+   ],
+   [
+    "garbage|Purok 5 by barangay hall",
+    [
+     14,
+     15,
+     16
+    ]
+   ],
+   [
+    "drain|Bonifacio St.",
+    [
+     30
+    ]
+   ],
+   [
+    "drain|Sitio 13",
+    [
+     70
+    ]
+   ],
+   [
+    "pothole|Sitio 3",
+    [
+     60
+    ]
+   ],
+   [
+    "dogs|Luna St.",
+    [
+     40
+    ]
+   ],
+   [
+    "flood|Jacinto St.",
+    [
+     50
+    ]
+   ],
+   [
+    "garbage|Aguinaldo St.",
+    [
+     21
+    ]
+   ],
+   [
+    "noise|Bonifacio St.",
+    [
+     31
+    ]
+   ],
+   [
+    "sign|Sitio 24",
+    [
+     81
+    ]
+   ],
+   [
+    "noise|Sitio 14",
+    [
+     71
+    ]
+   ],
+   [
+    "sign|Luna St.",
+    [
+     41
+    ]
+   ],
+   [
+    "garbage|Sitio 4",
+    [
+     61
+    ]
+   ],
+   [
+    "light|Jacinto St.",
+    [
+     51
+    ]
+   ],
+   [
+    "drain|Aguinaldo St.",
+    [
+     22
+    ]
+   ],
+   [
+    "dogs|Bonifacio St.",
+    [
+     32
+    ]
+   ],
+   [
+    "flood|Sitio 25",
+    [
+     82
+    ]
+   ],
+   [
+    "flood|Burgos St.",
+    [
+     42
+    ]
+   ],
+   [
+    "dogs|Sitio 15",
+    [
+     72
+    ]
+   ],
+   [
+    "pothole|Jacinto St.",
+    [
+     52
+    ]
+   ],
+   [
+    "drain|Sitio 5",
+    [
+     62
+    ]
+   ],
+   [
+    "noise|Aguinaldo St.",
+    [
+     23
+    ]
+   ],
+   [
+    "sign|Bonifacio St.",
+    [
+     33
+    ]
+   ],
+   [
+    "light|Burgos St.",
+    [
+     43
+    ]
+   ],
+   [
+    "light|Sitio 26",
+    [
+     83
+    ]
+   ],
+   [
+    "garbage|Jacinto St.",
+    [
+     53
+    ]
+   ],
+   [
+    "sign|Sitio 16",
+    [
+     73
+    ]
+   ],
+   [
+    "noise|Sitio 6",
+    [
+     63
+    ]
+   ],
+   [
+    "drain|Jacinto St.",
+    [
+     54
+    ]
+   ],
+   [
+    "pothole|Sitio 27",
+    [
+     84
+    ]
+   ],
+   [
+    "flood|Sitio 17",
+    [
+     74
+    ]
+   ],
+   [
+    "dogs|Sitio 7",
+    [
+     64
+    ]
+   ],
+   [
+    "dogs|Aguinaldo St.",
+    [
+     24
+    ]
+   ],
+   [
+    "flood|Luna St.",
+    [
+     34
+    ]
+   ],
+   [
+    "pothole|Burgos St.",
+    [
+     44
+    ]
+   ],
+   [
+    "garbage|Burgos St.",
+    [
+     45
+    ]
+   ],
+   [
+    "noise|Jacinto St.",
+    [
+     55
+    ]
+   ],
+   [
+    "garbage|Sitio 28",
+    [
+     85
+    ]
+   ],
+   [
+    "light|Sitio 18",
+    [
+     75
+    ]
+   ],
+   [
+    "sign|Sitio 8",
+    [
+     65
+    ]
+   ],
+   [
+    "sign|Aguinaldo St.",
+    [
+     25
+    ]
+   ],
+   [
+    "light|Luna St.",
+    [
+     35
+    ]
+   ],
+   [
+    "pothole|Luna St.",
+    [
+     36
+    ]
+   ],
+   [
+    "drain|Burgos St.",
+    [
+     46
+    ]
+   ],
+   [
+    "dogs|Jacinto St.",
+    [
+     56
+    ]
+   ],
+   [
+    "drain|Sitio 29",
+    [
+     86
+    ]
+   ],
+   [
+    "pothole|Sitio 19",
+    [
+     76
+    ]
+   ],
+   [
+    "flood|Sitio 9",
+    [
+     66
+    ]
+   ],
+   [
+    "flood|Bonifacio St.",
+    [
+     26
+    ]
+   ],
+   [
+    "light|Bonifacio St.",
+    [
+     27
+    ]
+   ],
+   [
+    "garbage|Luna St.",
+    [
+     37
+    ]
+   ],
+   [
+    "noise|Burgos St.",
+    [
+     47
+    ]
+   ],
+   [
+    "sign|Jacinto St.",
+    [
+     57
+    ]
+   ],
+   [
+    "noise|Sitio 30",
+    [
+     87
+    ]
+   ],
+   [
+    "garbage|Sitio 20",
+    [
+     77
+    ]
+   ],
+   [
+    "light|Sitio 10",
+    [
+     67
+    ]
+   ]
+  ],
+  "flagged": [
+   {
+    "key": "flood|Mabini St. near public market",
+    "c": "flood",
+    "a": "Mabini St. near public market",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "returns": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "open": [
+     5
+    ],
+    "matches": [
+     {
+      "id": 1,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 2,
+      "how": "same_name",
+      "detail": "same place name \"mabini street public market\""
+     },
+     {
+      "id": 3,
+      "how": "same_name",
+      "detail": "same place name \"mabini street public market\""
+     },
+     {
+      "id": 4,
+      "how": "same_name",
+      "detail": "same place name \"mabini street public market\""
+     },
+     {
+      "id": 5,
+      "how": "same_name",
+      "detail": "same place name \"mabini street public market\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 5 reports labelled Flooding"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #1: 4 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "5 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#2 on 2026-03-14 came after #1 was resolved on 2026-01-12"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 5 reports matched by exact place name or close GPS",
+      "Returned 4 times after resolution"
+     ]
+    }
+   },
+   {
+    "key": "pothole|Quezon Blvd. at Del Pilar",
+    "c": "pothole",
+    "a": "Quezon Blvd. at Del Pilar",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     10,
+     11,
+     12,
+     13
+    ],
+    "returns": [
+     11,
+     12,
+     13
+    ],
+    "open": [
+     13
+    ],
+    "matches": [
+     {
+      "id": 10,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 11,
+      "how": "same_name",
+      "detail": "same place name \"quezon boulevard del pilar\""
+     },
+     {
+      "id": 12,
+      "how": "same_name",
+      "detail": "same place name \"quezon boulevard del pilar\""
+     },
+     {
+      "id": 13,
+      "how": "same_name",
+      "detail": "same place name \"quezon boulevard del pilar\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 4 reports labelled Pothole"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #10: 3 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "4 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#11 on 2026-04-02 came after #10 was resolved on 2026-01-27"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 4 reports matched by exact place name or close GPS",
+      "Returned 3 times after resolution"
+     ]
+    }
+   },
+   {
+    "key": "light|Rizal Ave. near covered court",
+    "c": "light",
+    "a": "Rizal Ave. near covered court",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     6,
+     7,
+     8,
+     9
+    ],
+    "returns": [
+     7,
+     8,
+     9
+    ],
+    "open": [
+     9
+    ],
+    "matches": [
+     {
+      "id": 6,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 7,
+      "how": "same_name",
+      "detail": "same place name \"rizal avenue covered court\""
+     },
+     {
+      "id": 8,
+      "how": "same_name",
+      "detail": "same place name \"rizal avenue covered court\""
+     },
+     {
+      "id": 9,
+      "how": "same_name",
+      "detail": "same place name \"rizal avenue covered court\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 4 reports labelled Streetlight out"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #6: 3 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "4 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#7 on 2026-04-18 came after #6 was resolved on 2026-02-06"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 4 reports matched by exact place name or close GPS",
+      "Returned 3 times after resolution"
+     ]
+    }
+   },
+   {
+    "key": "garbage|Purok 5 by barangay hall",
+    "c": "garbage",
+    "a": "Purok 5 by barangay hall",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     14,
+     15,
+     16
+    ],
+    "returns": [
+     15,
+     16
+    ],
+    "open": [
+     16
+    ],
+    "matches": [
+     {
+      "id": 14,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 15,
+      "how": "same_name",
+      "detail": "same place name \"purok 5 barangay hall\""
+     },
+     {
+      "id": 16,
+      "how": "same_name",
+      "detail": "same place name \"purok 5 barangay hall\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 3 reports labelled Garbage pile-up"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #14: 2 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "3 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#15 on 2026-06-28 came after #14 was resolved on 2026-03-13"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 3 reports matched by exact place name or close GPS",
+      "Returned 2 times after resolution"
+     ]
+    }
+   }
+  ],
+  "watch": [],
+  "unplaced": [],
+  "unclassified": []
+ },
+ "demo_with_labels": {
+  "items": [
+   [
+    1,
+    "flood",
+    "Mabini St.",
+    "2026-01-08",
+    "2026-01-12"
+   ],
+   [
+    2,
+    "flood",
+    "Unknown",
+    "2026-03-14",
+    "2026-03-18"
+   ],
+   [
+    3,
+    "garbage",
+    "Mabini St.",
+    "2026-06-05",
+    "2026-06-09"
+   ],
+   [
+    4,
+    "flood",
+    "Unknown",
+    "2026-09-12",
+    "2026-09-16"
+   ],
+   [
+    5,
+    "flood",
+    "Mabini St.",
+    "2026-10-21",
+    null
+   ],
+   [
+    6,
+    "garbage",
+    "Unknown",
+    "2026-02-03",
+    "2026-02-06"
+   ],
+   [
+    7,
+    "flood",
+    "Mabini St.",
+    "2026-04-18",
+    "2026-04-21"
+   ],
+   [
+    8,
+    "flood",
+    "Unknown",
+    "2026-07-09",
+    "2026-07-12"
+   ],
+   [
+    9,
+    "garbage",
+    "Mabini St.",
+    "2026-10-15",
+    null
+   ],
+   [
+    10,
+    "flood",
+    "Unknown",
+    "2026-01-22",
+    "2026-01-27"
+   ],
+   [
+    11,
+    "flood",
+    "Mabini St.",
+    "2026-04-02",
+    "2026-04-07"
+   ],
+   [
+    12,
+    "garbage",
+    "Unknown",
+    "2026-07-20",
+    "2026-07-25"
+   ],
+   [
+    13,
+    "flood",
+    "Mabini St.",
+    "2026-10-08",
+    null
+   ],
+   [
+    14,
+    "flood",
+    "Unknown",
+    "2026-03-10",
+    "2026-03-13"
+   ],
+   [
+    15,
+    "garbage",
+    "Mabini St.",
+    "2026-06-28",
+    "2026-07-01"
+   ],
+   [
+    16,
+    "flood",
+    "Unknown",
+    "2026-10-01",
+    null
+   ],
+   [
+    17,
+    "flood",
+    "Mabini St.",
+    "2026-03-05",
+    "2026-03-09"
+   ],
+   [
+    18,
+    "garbage",
+    "Unknown",
+    "2026-01-01",
+    "2026-01-04"
+   ],
+   [
+    19,
+    "flood",
+    "Mabini St.",
+    "2026-02-04",
+    "2026-02-07"
+   ],
+   [
+    20,
+    "flood",
+    "Unknown",
+    "2026-03-07",
+    "2026-03-10"
+   ],
+   [
+    21,
+    "garbage",
+    "Mabini St.",
+    "2026-04-10",
+    "2026-04-13"
+   ],
+   [
+    22,
+    "flood",
+    "Unknown",
+    "2026-05-13",
+    "2026-05-16"
+   ],
+   [
+    23,
+    "flood",
+    "Mabini St.",
+    "2026-06-16",
+    "2026-06-19"
+   ],
+   [
+    24,
+    "garbage",
+    "Unknown",
+    "2026-07-19",
+    "2026-07-22"
+   ],
+   [
+    25,
+    "flood",
+    "Mabini St.",
+    "2026-08-22",
+    "2026-08-25"
+   ],
+   [
+    26,
+    "flood",
+    "Unknown",
+    "2026-09-25",
+    "2026-09-28"
+   ],
+   [
+    27,
+    "garbage",
+    "Mabini St.",
+    "2026-10-01",
+    "2026-10-04"
+   ],
+   [
+    28,
+    "flood",
+    "Unknown",
+    "2026-01-04",
+    "2026-01-07"
+   ],
+   [
+    29,
+    "flood",
+    "Mabini St.",
+    "2026-02-07",
+    "2026-02-10"
+   ],
+   [
+    30,
+    "garbage",
+    "Unknown",
+    "2026-03-10",
+    "2026-03-13"
+   ],
+   [
+    31,
+    "flood",
+    "Mabini St.",
+    "2026-04-13",
+    "2026-04-16"
+   ],
+   [
+    32,
+    "flood",
+    "Unknown",
+    "2026-05-16",
+    "2026-05-19"
+   ],
+   [
+    33,
+    "garbage",
+    "Mabini St.",
+    "2026-06-19",
+    "2026-06-22"
+   ],
+   [
+    34,
+    "flood",
+    "Unknown",
+    "2026-07-22",
+    "2026-07-25"
+   ],
+   [
+    35,
+    "flood",
+    "Mabini St.",
+    "2026-08-25",
+    "2026-08-28"
+   ],
+   [
+    36,
+    "garbage",
+    "Unknown",
+    "2026-09-01",
+    "2026-09-04"
+   ],
+   [
+    37,
+    "flood",
+    "Mabini St.",
+    "2026-10-04",
+    "2026-10-07"
+   ],
+   [
+    38,
+    "flood",
+    "Unknown",
+    "2026-01-07",
+    "2026-01-10"
+   ],
+   [
+    39,
+    "garbage",
+    "Mabini St.",
+    "2026-02-10",
+    "2026-02-13"
+   ],
+   [
+    40,
+    "flood",
+    "Unknown",
+    "2026-03-13",
+    "2026-03-16"
+   ],
+   [
+    41,
+    "flood",
+    "Mabini St.",
+    "2026-04-16",
+    "2026-04-19"
+   ],
+   [
+    42,
+    "garbage",
+    "Unknown",
+    "2026-05-19",
+    "2026-05-22"
+   ],
+   [
+    43,
+    "flood",
+    "Mabini St.",
+    "2026-06-22",
+    "2026-06-25"
+   ],
+   [
+    44,
+    "flood",
+    "Unknown",
+    "2026-07-25",
+    "2026-07-28"
+   ],
+   [
+    45,
+    "garbage",
+    "Mabini St.",
+    "2026-08-01",
+    "2026-08-04"
+   ],
+   [
+    46,
+    "flood",
+    "Unknown",
+    "2026-09-04",
+    "2026-09-07"
+   ],
+   [
+    47,
+    "flood",
+    "Mabini St.",
+    "2026-10-07",
+    "2026-10-10"
+   ],
+   [
+    48,
+    "garbage",
+    "Unknown",
+    "2026-01-10",
+    "2026-01-13"
+   ],
+   [
+    49,
+    "flood",
+    "Mabini St.",
+    "2026-02-13",
+    "2026-02-16"
+   ],
+   [
+    50,
+    "flood",
+    "Unknown",
+    "2026-03-16",
+    "2026-03-19"
+   ],
+   [
+    51,
+    "garbage",
+    "Mabini St.",
+    "2026-04-19",
+    "2026-04-22"
+   ],
+   [
+    52,
+    "flood",
+    "Unknown",
+    "2026-05-22",
+    "2026-05-25"
+   ],
+   [
+    53,
+    "flood",
+    "Mabini St.",
+    "2026-06-25",
+    "2026-06-28"
+   ],
+   [
+    54,
+    "garbage",
+    "Unknown",
+    "2026-07-01",
+    "2026-07-04"
+   ],
+   [
+    55,
+    "flood",
+    "Mabini St.",
+    "2026-08-04",
+    "2026-08-07"
+   ],
+   [
+    56,
+    "flood",
+    "Unknown",
+    "2026-09-07",
+    "2026-09-10"
+   ],
+   [
+    57,
+    "garbage",
+    "Mabini St.",
+    "2026-10-10",
+    "2026-10-13"
+   ],
+   [
+    58,
+    "flood",
+    "Unknown",
+    "2026-01-02",
+    "2026-01-06"
+   ],
+   [
+    59,
+    "flood",
+    "Mabini St.",
+    "2026-02-07",
+    "2026-02-11"
+   ],
+   [
+    60,
+    "garbage",
+    "Unknown",
+    "2026-03-12",
+    "2026-03-16"
+   ],
+   [
+    61,
+    "flood",
+    "Mabini St.",
+    "2026-04-17",
+    "2026-04-21"
+   ],
+   [
+    62,
+    "flood",
+    "Unknown",
+    "2026-05-22",
+    "2026-05-26"
+   ],
+   [
+    63,
+    "garbage",
+    "Mabini St.",
+    "2026-06-27",
+    "2026-07-01"
+   ],
+   [
+    64,
+    "flood",
+    "Unknown",
+    "2026-07-06",
+    "2026-07-10"
+   ],
+   [
+    65,
+    "flood",
+    "Mabini St.",
+    "2026-08-11",
+    "2026-08-15"
+   ],
+   [
+    66,
+    "garbage",
+    "Unknown",
+    "2026-09-16",
+    "2026-09-20"
+   ],
+   [
+    67,
+    "flood",
+    "Mabini St.",
+    "2026-10-21",
+    "2026-10-25"
+   ],
+   [
+    68,
+    "flood",
+    "Unknown",
+    "2026-01-26",
+    "2026-01-30"
+   ],
+   [
+    69,
+    "garbage",
+    "Mabini St.",
+    "2026-02-05",
+    "2026-02-09"
+   ],
+   [
+    70,
+    "flood",
+    "Unknown",
+    "2026-03-10",
+    "2026-03-14"
+   ],
+   [
+    71,
+    "flood",
+    "Mabini St.",
+    "2026-04-15",
+    "2026-04-19"
+   ],
+   [
+    72,
+    "garbage",
+    "Unknown",
+    "2026-05-20",
+    "2026-05-24"
+   ],
+   [
+    73,
+    "flood",
+    "Mabini St.",
+    "2026-06-25",
+    "2026-06-29"
+   ],
+   [
+    74,
+    "flood",
+    "Unknown",
+    "2026-07-04",
+    "2026-07-08"
+   ],
+   [
+    75,
+    "garbage",
+    "Mabini St.",
+    "2026-08-09",
+    "2026-08-13"
+   ],
+   [
+    76,
+    "flood",
+    "Unknown",
+    "2026-09-14",
+    "2026-09-18"
+   ],
+   [
+    77,
+    "flood",
+    "Mabini St.",
+    "2026-10-19",
+    "2026-10-23"
+   ],
+   [
+    78,
+    "garbage",
+    "Unknown",
+    "2026-01-24",
+    "2026-01-28"
+   ],
+   [
+    79,
+    "flood",
+    "Mabini St.",
+    "2026-02-03",
+    "2026-02-07"
+   ],
+   [
+    80,
+    "flood",
+    "Unknown",
+    "2026-03-08",
+    "2026-03-12"
+   ],
+   [
+    81,
+    "garbage",
+    "Mabini St.",
+    "2026-04-13",
+    "2026-04-17"
+   ],
+   [
+    82,
+    "flood",
+    "Unknown",
+    "2026-05-18",
+    "2026-05-22"
+   ],
+   [
+    83,
+    "flood",
+    "Mabini St.",
+    "2026-06-23",
+    "2026-06-27"
+   ],
+   [
+    84,
+    "garbage",
+    "Unknown",
+    "2026-07-02",
+    "2026-07-06"
+   ],
+   [
+    85,
+    "flood",
+    "Mabini St.",
+    "2026-08-07",
+    "2026-08-11"
+   ],
+   [
+    86,
+    "flood",
+    "Unknown",
+    "2026-09-12",
+    "2026-09-16"
+   ],
+   [
+    87,
+    "garbage",
+    "Mabini St.",
+    "2026-10-17",
+    "2026-10-21"
+   ]
+  ],
+  "groups": [
+   [
+    "flood|Mabini St.",
+    [
+     1,
+     79,
+     19,
+     29,
+     59,
+     49,
+     17,
+     11,
+     31,
+     71,
+     41,
+     61,
+     7,
+     23,
+     43,
+     83,
+     53,
+     73,
+     55,
+     85,
+     65,
+     25,
+     35,
+     37,
+     47,
+     13,
+     77,
+     5,
+     67
+    ]
+   ],
+   [
+    "garbage|Mabini St.",
+    [
+     69,
+     39,
+     21,
+     81,
+     51,
+     3,
+     33,
+     63,
+     15,
+     45,
+     75,
+     27,
+     57,
+     9,
+     87
+    ]
+   ]
+  ],
+  "flagged": [
+   {
+    "key": "flood|Mabini St.",
+    "c": "flood",
+    "a": "Mabini St.",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     1,
+     79,
+     19,
+     29,
+     59,
+     49,
+     17,
+     11,
+     31,
+     71,
+     41,
+     61,
+     7,
+     23,
+     43,
+     83,
+     53,
+     73,
+     55,
+     85,
+     65,
+     25,
+     35,
+     37,
+     47,
+     13,
+     77,
+     5,
+     67
+    ],
+    "returns": [
+     79,
+     19,
+     29,
+     59,
+     49,
+     17,
+     11,
+     31,
+     71,
+     41,
+     61,
+     7,
+     23,
+     43,
+     83,
+     53,
+     73,
+     55,
+     85,
+     65,
+     25,
+     35,
+     37,
+     47,
+     13,
+     77,
+     5,
+     67
+    ],
+    "open": [
+     13,
+     5
+    ],
+    "matches": [
+     {
+      "id": 1,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 79,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 19,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 29,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 59,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 49,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 17,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 11,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 31,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 71,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 41,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 61,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 7,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 23,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 43,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 83,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 53,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 73,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 55,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 85,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 65,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 25,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 35,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 37,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 47,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 13,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 77,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 5,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 67,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 29 reports labelled Flooding"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #1: 28 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "29 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#79 on 2026-02-03 came after #1 was resolved on 2026-01-12"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 29 reports matched by exact place name or close GPS",
+      "Returned 28 times after resolution"
+     ]
+    }
+   },
+   {
+    "key": "garbage|Mabini St.",
+    "c": "garbage",
+    "a": "Mabini St.",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     69,
+     39,
+     21,
+     81,
+     51,
+     3,
+     33,
+     63,
+     15,
+     45,
+     75,
+     27,
+     57,
+     9,
+     87
+    ],
+    "returns": [
+     39,
+     21,
+     81,
+     51,
+     3,
+     33,
+     63,
+     15,
+     45,
+     75,
+     27,
+     57,
+     9,
+     87
+    ],
+    "open": [
+     9
+    ],
+    "matches": [
+     {
+      "id": 69,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 39,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 21,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 81,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 51,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 3,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 33,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 63,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 15,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 45,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 75,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 27,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 57,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 9,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     },
+     {
+      "id": 87,
+      "how": "same_name",
+      "detail": "same place name \"mabini street\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 15 reports labelled Garbage pile-up"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #69: 14 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "15 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#39 on 2026-02-10 came after #69 was resolved on 2026-02-09"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 15 reports matched by exact place name or close GPS",
+      "Returned 14 times after resolution"
+     ]
+    }
+   }
+  ],
+  "watch": [],
+  "unplaced": [
+   18,
+   58,
+   28,
+   38,
+   48,
+   10,
+   78,
+   68,
+   6,
+   20,
+   80,
+   14,
+   30,
+   70,
+   60,
+   40,
+   2,
+   50,
+   22,
+   32,
+   82,
+   42,
+   72,
+   52,
+   62,
+   54,
+   84,
+   74,
+   64,
+   8,
+   24,
+   12,
+   34,
+   44,
+   36,
+   46,
+   56,
+   4,
+   86,
+   76,
+   66,
+   26,
+   16
+  ],
+  "unclassified": []
+ },
+ "csv_demo": {
+  "items": [
+   [
+    1,
+    "flood",
+    "Sampaguita St.",
+    "2026-01-12",
+    "2026-01-16"
+   ],
+   [
+    2,
+    "drain",
+    "Sitio 7",
+    "2026-01-28",
+    "2026-02-01"
+   ],
+   [
+    3,
+    "garbage",
+    "Sitio 28",
+    "2026-02-02",
+    "2026-02-08"
+   ],
+   [
+    4,
+    "pothole",
+    "Sitio 16",
+    "2026-02-04",
+    "2026-02-10"
+   ],
+   [
+    5,
+    "light",
+    "Magsaysay Ave.",
+    "2026-02-05",
+    "2026-02-08"
+   ],
+   [
+    6,
+    "dogs",
+    "Sitio 4",
+    "2026-02-09",
+    "2026-02-11"
+   ],
+   [
+    7,
+    "pothole",
+    "Sitio 21",
+    "2026-02-13",
+    "2026-02-19"
+   ],
+   [
+    8,
+    "flood",
+    "Aguinaldo St.",
+    "2026-02-17",
+    "2026-02-20"
+   ],
+   [
+    9,
+    "light",
+    "Sitio 27",
+    "2026-02-21",
+    "2026-02-27"
+   ],
+   [
+    10,
+    "garbage",
+    "Burgos St.",
+    "2026-03-03",
+    "2026-03-06"
+   ],
+   [
+    11,
+    "flood",
+    "Sampaguita St.",
+    "2026-03-09",
+    "2026-03-13"
+   ],
+   [
+    12,
+    "garbage",
+    "Sitio 11",
+    "2026-03-12",
+    "2026-03-16"
+   ],
+   [
+    13,
+    "pothole",
+    "Luna St.",
+    "2026-03-17",
+    "2026-03-24"
+   ],
+   [
+    14,
+    "pothole",
+    "Luna St.",
+    "2026-03-17",
+    "2026-03-24"
+   ],
+   [
+    15,
+    "pothole",
+    "Luna St.",
+    "2026-03-18",
+    "2026-03-24"
+   ],
+   [
+    16,
+    "light",
+    "Aguinaldo St.",
+    "2026-03-24",
+    "2026-03-27"
+   ],
+   [
+    17,
+    "sign",
+    "Sitio 22",
+    "2026-04-05",
+    "2026-04-07"
+   ],
+   [
+    18,
+    "light",
+    "Sitio 26",
+    "2026-04-05",
+    "2026-04-08"
+   ],
+   [
+    19,
+    "dogs",
+    "Bonifacio St.",
+    "2026-04-08",
+    "2026-04-12"
+   ],
+   [
+    20,
+    "flood",
+    "Sitio 30",
+    "2026-04-09",
+    "2026-04-13"
+   ],
+   [
+    21,
+    "drain",
+    "Sitio 7",
+    "2026-04-15",
+    "2026-04-19"
+   ],
+   [
+    22,
+    "drain",
+    "Sitio 18",
+    "2026-04-18",
+    "2026-04-23"
+   ],
+   [
+    23,
+    "pothole",
+    "Aguinaldo St.",
+    "2026-04-21",
+    "2026-04-24"
+   ],
+   [
+    24,
+    "light",
+    "Sitio 8",
+    "2026-04-26",
+    "2026-04-28"
+   ],
+   [
+    25,
+    "light",
+    "Magsaysay Ave.",
+    "2026-05-14",
+    "2026-05-17"
+   ],
+   [
+    26,
+    "noise",
+    "Aguinaldo St.",
+    "2026-05-19",
+    "2026-05-22"
+   ],
+   [
+    27,
+    "flood",
+    "Sampaguita St.",
+    "2026-05-27",
+    "2026-05-31"
+   ],
+   [
+    28,
+    "noise",
+    "Jacinto St.",
+    "2026-06-02",
+    null
+   ],
+   [
+    29,
+    "flood",
+    "Sitio 19",
+    "2026-06-05",
+    "2026-06-08"
+   ],
+   [
+    30,
+    "garbage",
+    "Sitio 14",
+    "2026-06-05",
+    "2026-06-11"
+   ],
+   [
+    31,
+    "dogs",
+    "Sitio 17",
+    "2026-06-09",
+    "2026-06-15"
+   ],
+   [
+    32,
+    "dogs",
+    "Sitio 1",
+    "2026-06-12",
+    "2026-06-17"
+   ],
+   [
+    33,
+    "garbage",
+    "Burgos St.",
+    "2026-06-16",
+    "2026-06-20"
+   ],
+   [
+    34,
+    "dogs",
+    "Aguinaldo St.",
+    "2026-06-23",
+    "2026-06-26"
+   ],
+   [
+    35,
+    "noise",
+    "Jacinto St.",
+    "2026-07-11",
+    null
+   ],
+   [
+    36,
+    "sign",
+    "Aguinaldo St.",
+    "2026-07-14",
+    "2026-07-17"
+   ],
+   [
+    37,
+    "flood",
+    "Sitio 12",
+    "2026-07-25",
+    "2026-07-27"
+   ],
+   [
+    38,
+    "drain",
+    "Sitio 7",
+    "2026-07-30",
+    "2026-08-03"
+   ],
+   [
+    39,
+    "flood",
+    "Sampaguita St.",
+    "2026-08-04",
+    "2026-08-08"
+   ],
+   [
+    40,
+    "drain",
+    "Sitio 10",
+    "2026-08-05",
+    "2026-08-08"
+   ],
+   [
+    41,
+    "noise",
+    "Sitio 20",
+    "2026-08-20",
+    "2026-08-24"
+   ],
+   [
+    42,
+    "light",
+    "Magsaysay Ave.",
+    "2026-08-22",
+    "2026-08-25"
+   ],
+   [
+    43,
+    "sign",
+    "Sitio 9",
+    "2026-08-23",
+    "2026-08-27"
+   ],
+   [
+    44,
+    "noise",
+    "Jacinto St.",
+    "2026-09-05",
+    null
+   ],
+   [
+    45,
+    "drain",
+    "Sitio 5",
+    "2026-09-13",
+    "2026-09-17"
+   ],
+   [
+    46,
+    "dogs",
+    "Bonifacio St.",
+    "2026-09-14",
+    null
+   ],
+   [
+    47,
+    "garbage",
+    "Burgos St.",
+    "2026-09-22",
+    null
+   ],
+   [
+    48,
+    "sign",
+    "Sitio 2",
+    "2026-09-22",
+    "2026-09-27"
+   ],
+   [
+    49,
+    "noise",
+    "Sitio 24",
+    "2026-10-02",
+    "2026-10-07"
+   ],
+   [
+    50,
+    "drain",
+    "Sitio 7",
+    "2026-10-06",
+    null
+   ],
+   [
+    51,
+    "noise",
+    "Sitio 29",
+    "2026-10-06",
+    "2026-10-08"
+   ],
+   [
+    52,
+    "pothole",
+    "Sitio 25",
+    "2026-10-15",
+    null
+   ],
+   [
+    53,
+    "flood",
+    "Sampaguita St.",
+    "2026-10-19",
+    null
+   ],
+   [
+    54,
+    "light",
+    "Magsaysay Ave.",
+    "2026-10-27",
+    null
+   ]
+  ],
+  "groups": [
+   [
+    "flood|Sampaguita St.",
+    [
+     1,
+     11,
+     27,
+     39,
+     53
+    ]
+   ],
+   [
+    "drain|Sitio 7",
+    [
+     2,
+     21,
+     38,
+     50
+    ]
+   ],
+   [
+    "garbage|Sitio 28",
+    [
+     3
+    ]
+   ],
+   [
+    "pothole|Sitio 16",
+    [
+     4
+    ]
+   ],
+   [
+    "light|Magsaysay Ave.",
+    [
+     5,
+     25,
+     42,
+     54
+    ]
+   ],
+   [
+    "dogs|Sitio 4",
+    [
+     6
+    ]
+   ],
+   [
+    "pothole|Sitio 21",
+    [
+     7
+    ]
+   ],
+   [
+    "flood|Aguinaldo St.",
+    [
+     8
+    ]
+   ],
+   [
+    "light|Sitio 27",
+    [
+     9
+    ]
+   ],
+   [
+    "garbage|Burgos St.",
+    [
+     10,
+     33,
+     47
+    ]
+   ],
+   [
+    "garbage|Sitio 11",
+    [
+     12
+    ]
+   ],
+   [
+    "pothole|Luna St.",
+    [
+     13,
+     14,
+     15
+    ]
+   ],
+   [
+    "light|Aguinaldo St.",
+    [
+     16
+    ]
+   ],
+   [
+    "sign|Sitio 22",
+    [
+     17
+    ]
+   ],
+   [
+    "light|Sitio 26",
+    [
+     18
+    ]
+   ],
+   [
+    "dogs|Bonifacio St.",
+    [
+     19,
+     46
+    ]
+   ],
+   [
+    "flood|Sitio 30",
+    [
+     20
+    ]
+   ],
+   [
+    "drain|Sitio 18",
+    [
+     22
+    ]
+   ],
+   [
+    "pothole|Aguinaldo St.",
+    [
+     23
+    ]
+   ],
+   [
+    "light|Sitio 8",
+    [
+     24
+    ]
+   ],
+   [
+    "noise|Aguinaldo St.",
+    [
+     26
+    ]
+   ],
+   [
+    "noise|Jacinto St.",
+    [
+     28,
+     35,
+     44
+    ]
+   ],
+   [
+    "flood|Sitio 19",
+    [
+     29
+    ]
+   ],
+   [
+    "garbage|Sitio 14",
+    [
+     30
+    ]
+   ],
+   [
+    "dogs|Sitio 17",
+    [
+     31
+    ]
+   ],
+   [
+    "dogs|Sitio 1",
+    [
+     32
+    ]
+   ],
+   [
+    "dogs|Aguinaldo St.",
+    [
+     34
+    ]
+   ],
+   [
+    "sign|Aguinaldo St.",
+    [
+     36
+    ]
+   ],
+   [
+    "flood|Sitio 12",
+    [
+     37
+    ]
+   ],
+   [
+    "drain|Sitio 10",
+    [
+     40
+    ]
+   ],
+   [
+    "noise|Sitio 20",
+    [
+     41
+    ]
+   ],
+   [
+    "sign|Sitio 9",
+    [
+     43
+    ]
+   ],
+   [
+    "drain|Sitio 5",
+    [
+     45
+    ]
+   ],
+   [
+    "sign|Sitio 2",
+    [
+     48
+    ]
+   ],
+   [
+    "noise|Sitio 24",
+    [
+     49
+    ]
+   ],
+   [
+    "noise|Sitio 29",
+    [
+     51
+    ]
+   ],
+   [
+    "pothole|Sitio 25",
+    [
+     52
+    ]
+   ]
+  ],
+  "flagged": [
+   {
+    "key": "flood|Sampaguita St.",
+    "c": "flood",
+    "a": "Sampaguita St.",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     1,
+     11,
+     27,
+     39,
+     53
+    ],
+    "returns": [
+     11,
+     27,
+     39,
+     53
+    ],
+    "open": [
+     53
+    ],
+    "matches": [
+     {
+      "id": 1,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 11,
+      "how": "same_name",
+      "detail": "same place name \"sampaguita street\""
+     },
+     {
+      "id": 27,
+      "how": "same_name",
+      "detail": "same place name \"sampaguita street\""
+     },
+     {
+      "id": 39,
+      "how": "same_name",
+      "detail": "same place name \"sampaguita street\""
+     },
+     {
+      "id": 53,
+      "how": "same_name",
+      "detail": "same place name \"sampaguita street\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 5 reports labelled Flooding"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #1: 4 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "5 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#11 on 2026-03-09 came after #1 was resolved on 2026-01-16"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 5 reports matched by exact place name or close GPS",
+      "Returned 4 times after resolution"
+     ]
+    }
+   },
+   {
+    "key": "drain|Sitio 7",
+    "c": "drain",
+    "a": "Sitio 7",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     2,
+     21,
+     38,
+     50
+    ],
+    "returns": [
+     21,
+     38,
+     50
+    ],
+    "open": [
+     50
+    ],
+    "matches": [
+     {
+      "id": 2,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 21,
+      "how": "same_name",
+      "detail": "same place name \"sitio 7\""
+     },
+     {
+      "id": 38,
+      "how": "same_name",
+      "detail": "same place name \"sitio 7\""
+     },
+     {
+      "id": 50,
+      "how": "same_name",
+      "detail": "same place name \"sitio 7\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 4 reports labelled Clogged drain"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #2: 3 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "4 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#21 on 2026-04-15 came after #2 was resolved on 2026-02-01"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 4 reports matched by exact place name or close GPS",
+      "Returned 3 times after resolution"
+     ]
+    }
+   },
+   {
+    "key": "light|Magsaysay Ave.",
+    "c": "light",
+    "a": "Magsaysay Ave.",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     5,
+     25,
+     42,
+     54
+    ],
+    "returns": [
+     25,
+     42,
+     54
+    ],
+    "open": [
+     54
+    ],
+    "matches": [
+     {
+      "id": 5,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 25,
+      "how": "same_name",
+      "detail": "same place name \"magsaysay avenue\""
+     },
+     {
+      "id": 42,
+      "how": "same_name",
+      "detail": "same place name \"magsaysay avenue\""
+     },
+     {
+      "id": 54,
+      "how": "same_name",
+      "detail": "same place name \"magsaysay avenue\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 4 reports labelled Streetlight out"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #5: 3 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "4 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#25 on 2026-05-14 came after #5 was resolved on 2026-02-08"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 4 reports matched by exact place name or close GPS",
+      "Returned 3 times after resolution"
+     ]
+    }
+   },
+   {
+    "key": "garbage|Burgos St.",
+    "c": "garbage",
+    "a": "Burgos St.",
+    "pattern": "returned_after_resolution",
+    "status": "candidate",
+    "reports": [
+     10,
+     33,
+     47
+    ],
+    "returns": [
+     33,
+     47
+    ],
+    "open": [
+     47
+    ],
+    "matches": [
+     {
+      "id": 10,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 33,
+      "how": "same_name",
+      "detail": "same place name \"burgos street\""
+     },
+     {
+      "id": 47,
+      "how": "same_name",
+      "detail": "same place name \"burgos street\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 3 reports labelled Garbage pile-up"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #10: 2 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "3 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": true,
+      "detail": "#33 on 2026-06-16 came after #10 was resolved on 2026-03-06"
+     }
+    ],
+    "confidence": {
+     "level": "high",
+     "reasons": [
+      "All 3 reports matched by exact place name or close GPS",
+      "Returned 2 times after resolution"
+     ]
+    }
+   }
+  ],
+  "watch": [
+   {
+    "key": "pothole|Luna St.",
+    "c": "pothole",
+    "a": "Luna St.",
+    "pattern": "repeated_unresolved",
+    "status": "watch",
+    "reports": [
+     13,
+     14,
+     15
+    ],
+    "returns": [],
+    "open": [],
+    "matches": [
+     {
+      "id": 13,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 14,
+      "how": "same_name",
+      "detail": "same place name \"luna street\""
+     },
+     {
+      "id": 15,
+      "how": "same_name",
+      "detail": "same place name \"luna street\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 3 reports labelled Pothole"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #13: 2 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "3 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": false,
+      "detail": "None of the 0 open reports followed a resolution"
+     }
+    ],
+    "confidence": {
+     "level": "medium",
+     "reasons": [
+      "All 3 reports matched by exact place name or close GPS",
+      "Returned 0 times after resolution"
+     ]
+    }
+   },
+   {
+    "key": "noise|Jacinto St.",
+    "c": "noise",
+    "a": "Jacinto St.",
+    "pattern": "repeated_unresolved",
+    "status": "watch",
+    "reports": [
+     28,
+     35,
+     44
+    ],
+    "returns": [],
+    "open": [
+     28,
+     35,
+     44
+    ],
+    "matches": [
+     {
+      "id": 28,
+      "how": "anchor",
+      "detail": "first report in this group"
+     },
+     {
+      "id": 35,
+      "how": "same_name",
+      "detail": "same place name \"jacinto street\""
+     },
+     {
+      "id": 44,
+      "how": "same_name",
+      "detail": "same place name \"jacinto street\""
+     }
+    ],
+    "evidence": [
+     {
+      "rule": "Same problem category",
+      "passed": true,
+      "detail": "All 3 reports labelled Noise"
+     },
+     {
+      "rule": "Same location (known place or GPS)",
+      "passed": true,
+      "detail": "Matched to report #28: 2 by same place name"
+     },
+     {
+      "rule": "3 or more reports",
+      "passed": true,
+      "detail": "3 reports"
+     },
+     {
+      "rule": "New report after an earlier one was resolved",
+      "passed": false,
+      "detail": "None of the 3 open reports followed a resolution"
+     }
+    ],
+    "confidence": {
+     "level": "medium",
+     "reasons": [
+      "All 3 reports matched by exact place name or close GPS",
+      "Returned 0 times after resolution"
+     ]
+    }
+   }
+  ],
+  "unplaced": [],
+  "unclassified": []
+ },
+ "csv_validation": {
+  "items": [
+   [
+    1,
+    "flood",
+    "Sitio 5",
+    "2026-02-02",
+    "2026-02-06"
+   ],
+   [
+    2,
+    "light",
+    "Magsaysay Ave.",
+    "2026-02-10",
+    null
+   ],
+   [
+    3,
+    "pothole",
+    "Luna St.",
+    "2026-03-01",
+    "2026-03-05"
+   ],
+   [
+    4,
+    "dogs",
+    "Bonifacio St.",
+    "2026-04-20",
+    "2026-04-23"
+   ]
+  ],
+  "groups": [
+   [
+    "flood|Sitio 5",
+    [
+     1
+    ]
+   ],
+   [
+    "light|Magsaysay Ave.",
+    [
+     2
+    ]
+   ],
+   [
+    "pothole|Luna St.",
+    [
+     3
+    ]
+   ],
+   [
+    "dogs|Bonifacio St.",
+    [
+     4
+    ]
+   ]
+  ],
+  "flagged": [],
+  "watch": [],
+  "unplaced": [],
+  "unclassified": []
+ },
+ "csv_template": {
+  "items": [
+   [
+    1,
+    "flood",
+    "Mabini St. near public market",
+    "2026-01-05",
+    "2026-01-09"
+   ],
+   [
+    2,
+    "light",
+    "Rizal Ave. near covered court",
+    "2026-03-14",
+    null
+   ],
+   [
+    3,
+    "garbage",
+    "Purok 5 by barangay hall",
+    "2026-05-20",
+    null
+   ],
+   [
+    4,
+    "pothole",
+    "Quezon Blvd. at Del Pilar",
+    "2026-06-11",
+    "2026-06-15"
+   ]
+  ],
+  "groups": [
+   [
+    "flood|Mabini St. near public market",
+    [
+     1
+    ]
+   ],
+   [
+    "light|Rizal Ave. near covered court",
+    [
+     2
+    ]
+   ],
+   [
+    "garbage|Purok 5 by barangay hall",
+    [
+     3
+    ]
+   ],
+   [
+    "pothole|Quezon Blvd. at Del Pilar",
+    [
+     4
+    ]
+   ]
+  ],
+  "flagged": [],
+  "watch": [],
+  "unplaced": [],
+  "unclassified": []
+ }
+}

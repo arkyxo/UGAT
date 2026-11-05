@@ -122,7 +122,6 @@ const brief = (i) => ({ id: i.id, ref: ref(i.id), status: i.status, stationId: i
 function broadcast(i, type = "incident.update", stations = []) {
   const data = { incident: brief(i) };
   publish("operators", type, data);
-  publish("all", type, data);
   for (const s of new Set([i.stationId, ...stations].filter(Boolean))) publish(`station:${s}`, type, data);
 }
 
@@ -250,7 +249,6 @@ export async function dispatchTo(id, stationId, user, { automatic = false } = {}
   await auditEvent(automatic ? "incident.auto_dispatched" : "incident.dispatched", user?.username ?? "system", ref(i.id), { station: station.name });
   publish(`station:${station.id}`, "incident.dispatched", { incident: brief(updated) });
   publish("operators", "incident.update", { incident: brief(updated) });
-  publish("all", "incident.update", { incident: brief(updated) });
   return { incident: publicIncident(updated) };
 }
 

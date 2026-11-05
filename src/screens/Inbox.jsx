@@ -1,11 +1,11 @@
 import { CONCEPTS } from "../engine/lexicon.js";
 import React, { useCallback, useEffect, useState } from "react";
 import { useLoadStage } from "../hooks/useLoadStage.js";
-import { Trash2, Inbox as InboxIcon, Bot, Check, Camera, ShieldCheck, Undo2 } from "lucide-react";
+import { Inbox as InboxIcon, Bot, Check, Camera, ShieldCheck, Undo2 } from "lucide-react";
 import PageHeader from "../components/PageHeader.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
-import { fetchInbox, resolveInboxItem, confirmInboxItem, clearInbox, inboxToDataset, can, fetchPhoto, friendlyError, correctInboxItem } from "../api/client.js";
+import { fetchInbox, resolveInboxItem, confirmInboxItem, inboxToDataset, can, fetchPhoto, friendlyError, correctInboxItem } from "../api/client.js";
 import { fmt } from "../engine/format.js";
 import { reportVerdict, VERDICTS } from "../engine/verdict.js";
 
@@ -88,7 +88,7 @@ function PhotoCell({ r }) {
 }
 
 export default function Inbox({ onUse, user }) {
-  const canConfirm = can(user, "confirm"), canResolve = can(user, "resolve"), canClear = can(user, "clear"), canCorrect = can(user, "reports:correct");
+  const canConfirm = can(user, "confirm"), canResolve = can(user, "resolve"), canCorrect = can(user, "reports:correct");
   const [fix, setFix] = useState(null);
   async function saveFix() {
     try {
@@ -127,16 +127,6 @@ export default function Inbox({ onUse, user }) {
   }));
   const confirmedCount = items.filter((i) => i.confirmedAt).length;
   const sorted = [...items].sort((a, b) => (ORDER[a.priority] ?? 3) - (ORDER[b.priority] ?? 3) || b.date - a.date);
-
-  async function clearAll() {
-    if (!window.confirm(`Delete all ${items.length} reports from the live inbox? This cannot be undone.`)) return;
-    try {
-      await clearInbox();
-      await load();
-    } catch (e) {
-      setErr(e.status ? friendlyError(e) : "Could not clear the inbox. Is the API running?");
-    }
-  }
 
   async function setConfirm(id, confirmed) {
     try {
@@ -196,11 +186,6 @@ export default function Inbox({ onUse, user }) {
             {items.length > 0 && (
               <span className="count">{confirmedCount} of {items.length} confirmed, counted in Reports analysed</span>
             )}
-            {items.length > 0 && canClear && (
-              <button className="btn ghost sm" onClick={clearAll}>
-                <Trash2 size={14} aria-hidden="true" /> Clear all
-              </button>
-            )}
 
           </span>
         </div>
@@ -241,18 +226,19 @@ export default function Inbox({ onUse, user }) {
                       {fix?.id === r.id ? (
                         <span className="fixform">
                           <select className="pick" value={fix.c ?? ""} onChange={(e) => setFix({ ...fix, c: e.target.value })} aria-label="Problem category">
+                            <option value="" disabled>Choose a category</option>
                             {Object.entries(CONCEPTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                           </select>
                           <input className="pick" value={fix.a} onChange={(e) => setFix({ ...fix, a: e.target.value })} aria-label="Location" />
                           <input className="pick" value={fix.reason} onChange={(e) => setFix({ ...fix, reason: e.target.value })} placeholder="Reason (required)" aria-label="Reason for correction" />
-                          <button className="btn sm" disabled={fix.reason.trim().length < 5 || (fix.c === fix.orig.c && fix.a === fix.orig.a)} onClick={saveFix}>Save</button>
+                          <button className="btn sm" disabled={!fix.c || fix.reason.trim().length < 5 || (fix.c === fix.orig.c && fix.a === fix.orig.a)} onClick={saveFix}>Save</button>
                           <button className="btn ghost flush" onClick={() => setFix(null)}>Cancel</button>
                         </span>
                       ) : (
                         <>
                           {r.c && CONCEPTS[r.c] ? `${CONCEPTS[r.c]} · ` : ""}{r.a || "Unknown"}
                           {r.corrections?.length > 0 && <span className="note" title={r.corrections.map((x) => `${x.by}: ${x.reason}`).join("\n")}> (corrected {r.corrections.length}x, was {CONCEPTS[r.original?.c] ?? r.original?.c} · {r.original?.a})</span>}
-                          {canCorrect && <button className="btn ghost flush" onClick={() => setFix({ id: r.id, c: r.c ?? "other", a: r.a ?? "", reason: "", orig: { c: r.c ?? "other", a: r.a ?? "" } })}>Correct</button>}
+                          {canCorrect && <button className="btn ghost flush" onClick={() => setFix({ id: r.id, c: r.c ?? "", a: r.a ?? "", reason: "", orig: { c: r.c ?? "", a: r.a ?? "" } })}>Correct</button>}
                         </>
                       )}
                     </td>

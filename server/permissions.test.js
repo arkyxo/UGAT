@@ -7,15 +7,28 @@ describe("permission matrix", () => {
   it("only names the five system roles", () => {
     expect(Object.values(PERMISSIONS).flat().every((r) => ROLES.includes(r))).toBe(true);
   });
-  it("gives the admin every permission", () => {
-    expect(permissionsFor(u("admin"))).toEqual(Object.keys(PERMISSIONS));
+  it("gives the admin every permission except the LGU dashboard surfaces", () => {
+    expect(permissionsFor(u("admin"))).toEqual(Object.keys(PERMISSIONS).filter((p) => !["dashboard:view", "inbox:view", "ai:use", "issues:escalate"].includes(p)));
   });
   it.each([
-    ["dashboard:view", ["admin", "executive", "operator"]],
+    ["dashboard:view", ["executive", "operator"]],
+    ["inbox:view", ["executive", "operator"]],
+    ["admin:inbox", ["admin"]],
+    ["events:all", ["admin"]],
+    ["reports:correct", ["admin", "operator"]],
     ["inbox:confirm", ["admin", "operator"]],
     ["inbox:resolve", ["admin", "operator"]],
     ["inbox:clear", ["admin"]],
-    ["issues:escalate", ["admin", "executive", "operator"]],
+    ["issues:escalate", ["executive", "operator"]],
+    ["ai:use", ["executive", "operator"]],
+    ["escalations:view", ["admin", "executive", "operator", "dept"]],
+    ["escalations:severity", ["admin", "executive", "operator"]],
+    ["incidents:verify", ["admin", "executive", "operator"]],
+    ["incidents:respond", ["admin", "executive", "operator", "station"]],
+    ["incidents:handoff", ["admin", "executive", "operator", "station"]],
+    ["stations:manage", ["admin", "operator"]],
+    ["inbox:view", ["executive", "operator"]],
+    ["data:evidence", ["admin", "executive", "operator", "dept", "station"]],
     ["escalations:update", ["admin", "executive", "dept"]],
     ["incidents:view", ["admin", "executive", "operator", "station"]],
     ["incidents:dispatch", ["admin", "executive", "operator"]],

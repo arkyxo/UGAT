@@ -61,7 +61,6 @@ export function inboxToDataset(items) {
   return { reports, labels };
 }
 
-export const clearInbox = () => call("/api/inbox", { method: "DELETE" });
 
 export const resolveInboxItem = (id) => post(`/api/inbox/${id}/resolve`, {});
 export const confirmInboxItem = (id, confirmed = true) => post(`/api/inbox/${id}/confirm`, { confirmed });
@@ -95,13 +94,22 @@ export const reviewEscalationSeverity = (id, decision, severity, reason) => staf
 export const updateEscalation = (id, status, note) => staffPost(`/api/escalations/${id}/status`, { status, note });
 
 export function staffStream(audience, handlers, { onOpen, onError } = {}) {
-  let es = null, stopped = false, timer = null;
+  let es = null, stopped = false, timer = null, lastId = null;
   const connect = async () => {
     try {
       const { ticket } = await post("/api/stream-ticket", { audience });
       if (stopped) return;
-      es = new EventSource(`/api/stream?ticket=${encodeURIComponent(ticket)}`);
-      for (const [type, fn] of Object.entries(handlers)) es.addEventListener(type, fn);
+      es = new EventSource(`/api/stream?ticket=${encodeURIComponent(ticket)}${lastId === null ? "" : `&lastId=${lastId}`}`);
+      es.addEventListener("hello", (ev) => {
+        const seq = Number(JSON.parse(ev.data).seq);
+        if (lastId === null || seq < lastId) lastId = seq;
+      });
+      for (const [type, fn] of Object.entries(handlers)) {
+        es.addEventListener(type, (ev) => {
+          if (ev.lastEventId) lastId = Math.max(lastId ?? 0, Number(ev.lastEventId));
+          fn(ev);
+        });
+      }
       es.onopen = () => onOpen?.();
       es.onerror = () => { es.close(); onError?.(); if (!stopped) timer = setTimeout(connect, 3000); };
     } catch (e) {

@@ -154,7 +154,13 @@ The quick-tunnel link changes each time cloudflared restarts; repeat steps 3 and
 
 ```
 server/            Express API that calls the model (keeps the key private)
-  index.js         /api/* — labelling, inbox, incidents, escalations, stations, auth, SSE
+  index.js         Shared entry point: CORS, rate limit, sign-in, health, live feed (SSE); mounts the three layers
+  http.js          Shared route helpers: AI error handling and per-route rate limits
+  citizenRoutes.js Citizen Intelligence: intake, live inbox, photos, corrections, AI labelling
+  problemRoutes.js Problem Intelligence: Explain, Suggest, Ask UGAT (citation-checked)
+  actionRoutes.js  Government Action: incidents, dispatch, handoffs, stations, escalations, audit
+  permissions.js   Five-role permission matrix and data-visibility rules
+  aiSafety.js      Prompt-injection checks and report-citation validation
   llm.js           Model provider switch (Ollama, Gemini, Claude or OpenRouter)
   prompts.js       The prompts (labelling, intake, emergency, escalation, ask)
   intake.js        Message intake: classify text -> type, place, priority
